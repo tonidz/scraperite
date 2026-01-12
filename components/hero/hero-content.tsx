@@ -4,18 +4,10 @@ import { Button } from "@/components/ui/button";
 import { useParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/components/cart/cart-provider";
+import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { Check, ShoppingBag } from "lucide-react";
-
-// Big Gripper product definition
-const BIG_GRIPPER_PRODUCT = {
-  id: "big-gripper-hero",
-  name: "Big Gripper",
-  description: "Professional plastic scraper - Bra grepp, bra tryck",
-  price: 299, // Price in SEK
-  priceId: "price_big_gripper", // Update with actual Stripe price ID
-  image: "/bred.png",
-};
+import { type StripeProduct } from "@/lib/stripe/products";
 
 interface HeroContentProps {
   dict: {
@@ -27,18 +19,35 @@ interface HeroContentProps {
       happyCustomers: string;
     };
   };
+  product?: StripeProduct | null;
 }
 
-export function HeroContent({ dict }: HeroContentProps) {
+export function HeroContent({ dict, product }: HeroContentProps) {
   const params = useParams();
   const lang = params.lang as string;
   const cart = useCart();
+  const { toast } = useToast();
   const [isAdded, setIsAdded] = useState(false);
 
   const handleAddToCart = () => {
+    if (!product || !product.defaultPrice) {
+      console.error("Product or price not available", product);
+      return;
+    }
+
     cart.addItem({
-      ...BIG_GRIPPER_PRODUCT,
+      id: product.id.toString(),
+      name: product.name,
+      description: product.description || "",
+      price: product.defaultPrice.unitAmount / 100,
+      priceId: product.defaultPrice.id,
+      image: product.images[0] || "/bred.png",
       quantity: 1,
+    });
+
+    toast({
+      title: lang === "sv" ? "Tillagd i varukorgen" : "Added to cart",
+      description: `${product.name} ${lang === "sv" ? "har lagts till i din varukorg." : "has been added to your cart."}`,
     });
 
     setIsAdded(true);
@@ -50,26 +59,21 @@ export function HeroContent({ dict }: HeroContentProps) {
   };
 
   return (
-    <div className="h-full w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 flex flex-col md:flex-row items-start md:items-center pt-4 md:pt-40 pb-8 md:pb-0">
-      {/* Mobile: Content near top below image, Desktop: Content on left */}
-      <div className="w-full md:w-5/12 lg:w-4/12 flex flex-col justify-start md:justify-center space-y-4 sm:space-y-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.8 }}
-          className="p-4 sm:p-6 md:p-0"
-        >
-          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase tracking-tighter leading-[0.9] text-black md:text-white md:drop-shadow-lg">
+    <div className="min-h-[calc(100vh-4rem)] w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 flex flex-col md:flex-row items-start md:items-center pb-8 md:pb-0">
+      {/* Mobile: Content close to hero image, Desktop: Content on left */}
+      <div className="w-full md:w-5/12 lg:w-4/12 flex flex-col justify-start md:justify-center space-y-4 sm:space-y-6 pt-8 md:pt-0">
+        <div className="p-4 sm:p-6 md:p-0">
+          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase tracking-tighter leading-[0.9] text-black">
             Big
             <br />
             Gripper
           </h1>
 
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-light mt-3 sm:mt-4 tracking-wide text-black/80 md:text-white md:drop-shadow-md md:opacity-90">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-light mt-3 sm:mt-4 tracking-wide text-black/80">
             Bra grepp, bra tryck
           </h2>
 
-          <p className="text-sm sm:text-sm md:text-base mt-4 sm:mt-6 max-w-sm font-medium text-black/70 md:text-white md:drop-shadow-md md:opacity-90 leading-relaxed">
+          <p className="text-sm sm:text-sm md:text-base mt-4 sm:mt-6 max-w-sm font-medium text-black/70 leading-relaxed">
             {dict.description}
           </p>
 
@@ -103,7 +107,7 @@ export function HeroContent({ dict }: HeroContentProps) {
                   ) : (
                     <motion.span
                       key="buy"
-                      initial={{ y: 20, opacity: 0 }}
+                      initial={false}
                       animate={{ y: 0, opacity: 1 }}
                       exit={{ y: -20, opacity: 0 }}
                       className="flex items-center gap-2"
@@ -116,10 +120,10 @@ export function HeroContent({ dict }: HeroContentProps) {
               </Button>
             </motion.div>
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      {/* Center area kept empty - image displays in canvas behind */}
+      {/* Center area kept empty - image displays behind */}
       <div className="flex-1 hidden md:block"></div>
     </div>
   );

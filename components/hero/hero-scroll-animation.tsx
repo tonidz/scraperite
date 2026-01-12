@@ -125,9 +125,10 @@ export function HeroScrollAnimation({
 
         // Set display size
         const displayWidth = window.innerWidth;
-        // On mobile, canvas takes upper portion; on desktop, full height minus navbar
+        // On mobile, canvas takes slightly less height so text sits closer
+        // to the image. On desktop, use full height minus navbar.
         const displayHeight = mobile
-          ? (window.innerHeight - navbarHeight) * 0.55 // 55% of available height on mobile
+          ? (window.innerHeight - navbarHeight) * 0.45
           : window.innerHeight - navbarHeight;
 
         // Set actual size in memory (scaled for retina)
@@ -177,7 +178,7 @@ export function HeroScrollAnimation({
         const mobile = window.innerWidth < 768;
         const displayWidth = window.innerWidth;
         const displayHeight = mobile
-          ? (window.innerHeight - navbarHeight) * 0.55
+          ? (window.innerHeight - navbarHeight) * 0.45
           : window.innerHeight - navbarHeight;
 
         canvas.width = displayWidth * dpr;
@@ -222,7 +223,7 @@ export function HeroScrollAnimation({
             {/* Canvas container - on mobile it's positioned at top */}
             <div
               className="relative md:absolute md:inset-0 flex-shrink-0"
-              style={{ height: isMobile ? "55%" : "100%" }}
+              style={{ height: isMobile ? "45%" : "100%" }}
             >
               <canvas ref={canvasRef} className="w-full h-full" />
             </div>

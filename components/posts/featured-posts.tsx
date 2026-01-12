@@ -47,7 +47,7 @@ export function FeaturedPosts() {
 
   return (
     <section className="py-16 ">
-      <div className="container mx-auto bg-gray-50 px-4 py-14 rounded-lg">
+        <div className="container mx-auto bg-gray-50 px-4 py-14">
         <h2 className="text-3xl font-bold text-center mb-12">Latest Posts</h2>
         <PostsGrid posts={posts} columns={3} maxPosts={6} />
       </div>

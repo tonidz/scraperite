@@ -25,7 +25,7 @@ function YouTubeEmbed({ videoId }: { videoId: string }) {
   return (
     <div className="aspect-video">
       <iframe
-        className="w-full h-full rounded-lg"
+        className="w-full h-full"
         src={`https://www.youtube.com/embed/${videoId}`}
         title="YouTube video player"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -37,17 +37,17 @@ function YouTubeEmbed({ videoId }: { videoId: string }) {
 
 export function GuideSection({ dict, videos = [] }: GuideProps) {
   return (
-    <section className="py-16 mt-16 bg-white rounded-lg shadow-lg">
+    <section className="py-16 mt-16 bg-white">
       <div className="max-w-7xl mx-auto px-4">
         <h2 className="text-4xl font-bold text-center mb-12">{dict.title}</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-          <Card className="p-6">
+          <Card className="p-6 rounded-none shadow-none border-none">
             <h3 className="text-2xl font-bold mb-4">{dict.safetyTitle}</h3>
             <p className="text-gray-600">{dict.safetyText}</p>
           </Card>
 
-          <Card className="p-6">
+          <Card className="p-6 rounded-none shadow-none border-none">
             <h3 className="text-2xl font-bold mb-4">
               {dict.applications.title}
             </h3>
@@ -68,7 +68,7 @@ export function GuideSection({ dict, videos = [] }: GuideProps) {
           </Card>
         </div>
 
-        <Card className="p-6 mb-12">
+        <Card className="p-6 mb-12 rounded-none shadow-none border-none">
           <h3 className="text-2xl font-bold mb-4">{dict.tips.title}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {dict.tips.items.map((tip, index) => (
@@ -77,7 +77,7 @@ export function GuideSection({ dict, videos = [] }: GuideProps) {
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
-                className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg"
+                className="flex items-center gap-3 p-4 bg-gray-50"
               >
                 <span className="font-bold text-xl text-gray-400">
                   {index + 1}.

@@ -38,7 +38,7 @@ export function PostsGrid({
           href={`/${lang}/use-cases/${post.id}`}
           className="group"
         >
-          <div className="bg-white rounded-lg shadow overflow-hidden transition-transform hover:scale-105">
+          <div className="bg-white overflow-hidden transition-transform hover:scale-105">
             {post.image_url ? (
               <div className="aspect-[16/9] relative">
                 <img

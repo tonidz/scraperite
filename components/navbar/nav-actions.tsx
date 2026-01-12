@@ -23,8 +23,13 @@ export function NavActions() {
   const { isAuthenticated, refreshAuth } = useAuth();
   const [isAnimating, setIsAnimating] = useState(false);
   const [prevItemCount, setPrevItemCount] = useState(0);
+  const [isMounted, setIsMounted] = useState(false);
 
   const totalItems = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   useEffect(() => {
     refreshAuth();
@@ -63,7 +68,7 @@ export function NavActions() {
         </Button>
 
         <AnimatePresence>
-          {totalItems > 0 && (
+          {isMounted && totalItems > 0 && (
             <motion.div
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -96,7 +101,7 @@ export function NavActions() {
         </AnimatePresence>
       </motion.div>
 
-      {isAuthenticated ? (
+      {isMounted && isAuthenticated ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button

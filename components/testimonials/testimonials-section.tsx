@@ -13,7 +13,7 @@ interface TestimonialsSectionProps {
 
 export function TestimonialsSection({ dict }: TestimonialsSectionProps) {
   return (
-    <section className="relative mt-24 py-24 overflow-hidden min-h-[800px] rounded-lg shadow-lg">
+    <section className="relative mt-24 py-24 overflow-hidden min-h-[800px]">
       {/* Background Image */}
       <div className="absolute inset-0 z-0 w-full h-full">
         <Image
@@ -38,7 +38,7 @@ export function TestimonialsSection({ dict }: TestimonialsSectionProps) {
           {dict.testimonials.map((testimonial, index) => (
             <div
               key={index}
-              className="bg-white/80 backdrop-blur-sm p-8 rounded-lg shadow-lg"
+              className="bg-white/80 backdrop-blur-sm p-8"
             >
               <blockquote className="mb-4 text-gray-700">
                 {testimonial.text}
