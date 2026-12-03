@@ -5,7 +5,7 @@ import { Providers } from "@/components/providers";
 import { Navbar } from "@/components/navbar/index";
 import { Footer } from "@/components/footer/footer";
 import { Toaster } from "@/components/ui/toaster";
-import { locales, type ValidLocale } from "@/i18n/config";
+import { locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { CookieConsent } from "@/components/cookie-consent";
 import { AuthProvider } from "@/lib/context/auth-context";
@@ -21,10 +21,10 @@ export default async function LocaleLayout({
   params: routeParams,
 }: {
   children: React.ReactNode;
-  params: Promise<{ lang: ValidLocale }>;
+  params: Promise<{ lang: string }>;
 }) {
   const { lang } = await routeParams;
-  if (!locales.includes(lang)) notFound();
+  if (lang !== "sv" && lang !== "en") notFound();
   const [dict, settings] = await Promise.all([getDictionary(lang), readSiteSettings()]);
 
   return (
