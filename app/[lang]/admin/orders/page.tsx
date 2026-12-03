@@ -15,14 +15,17 @@ export default async function BackOfficeOrders({ params: routeParams, searchPara
   const path = localizedPath(params.lang, "/admin/orders");
   const supabase = getSupabaseAdmin();
   const isB2b = searchParams.channel === "b2b";
-  const orderQuery = () => isB2b
-    ? supabase.from("reseller_orders").select("id,company_name,customer_email,total_ex_vat,status,lines,created_at,purchase_order")
-    : supabase.from("orders").select("id,customer_name,customer_email,items,status,payment_status,total,currency,created_at,stripe_session_id,shipping_address,metadata");
+  const resellerOrders = () => supabase.from("reseller_orders")
+    .select("id,company_name,customer_email,total_ex_vat,status,lines,created_at,purchase_order");
+  const consumerOrders = () => supabase.from("orders")
+    .select("id,customer_name,customer_email,items,status,payment_status,total,currency,created_at,stripe_session_id,shipping_address,metadata");
+  const orderQuery = isB2b ? resellerOrders : consumerOrders;
   const selectedId = searchParams.order;
   const [list, selected] = await Promise.all([
     orderQuery().order("created_at", { ascending: false }).limit(80),
     selectedId && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(selectedId)
-      ? orderQuery().eq("id", selectedId).maybeSingle() : null,
+      ? (isB2b ? resellerOrders().eq("id", selectedId).maybeSingle() : consumerOrders().eq("id", selectedId).maybeSingle())
+      : null,
   ]);
   const { data: orders, error } = list;
   if (error) throw new Error("Could not read the order list");
