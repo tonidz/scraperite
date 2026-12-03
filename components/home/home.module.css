@@ -519,7 +519,7 @@
   }
 
   .fan {
-    --fan-card-width: clamp(216px, 68vw, 290px);
+    display: none;
   }
 
   .productGrid {
