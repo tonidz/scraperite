@@ -48,12 +48,12 @@ export function MobileMenu({ dict }: MobileMenuProps) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="min-[961px]:hidden">
-          <Menu className="h-6 w-6" />
+        <Button variant="ghost" size="icon" className="min-[961px]:hidden max-[720px]:size-11">
+          <Menu className="h-6 w-6 max-[720px]:size-7" />
           <span className="sr-only">{lang === "sv" ? "Meny" : "Menu"}</span>
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-[300px] sm:w-[400px]">
+      <SheetContent side="left" className="w-[300px] overflow-y-auto sm:w-[400px]">
         <SheetHeader>
           <SheetTitle>
             <BrandLogo width={140} />
@@ -64,7 +64,7 @@ export function MobileMenu({ dict }: MobileMenuProps) {
             <Link
               key={link.href}
               href={link.href}
-              className="text-lg py-2 hover:text-gray-900 transition-colors"
+              className="py-2 text-2xl font-semibold transition-colors hover:text-gray-900"
               onClick={() => setOpen(false)}
             >
               {link.label}
