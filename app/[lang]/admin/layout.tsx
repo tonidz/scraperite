@@ -2,7 +2,6 @@ import { localizedPath } from "@/i18n/paths";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ValidLocale } from "@/i18n/config";
 import { getStaffUser } from "@/lib/resellers";
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -13,7 +12,7 @@ const pages = [
   ["withdrawals", "Ångerärenden"], ["emails", "Mejlmallar"], ["settings", "Inställningar"],
 ];
 
-export default async function AdminLayout({ children, params: routeParams }: { children: ReactNode; params: Promise<{ lang: ValidLocale }> }) {
+export default async function AdminLayout({ children, params: routeParams }: { children: ReactNode; params: Promise<{ lang: string }> }) {
   const { lang } = await routeParams;
   if (!await getStaffUser()) notFound();
 
