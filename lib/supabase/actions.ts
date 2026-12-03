@@ -158,8 +158,7 @@ export async function requestPasswordReset(formData: FormData) {
   }
 
   try {
-    // Get the language from the form data or default to 'en'
-    const lang = formData.get('lang') || 'en';
+    const lang = formData.get("lang") === "sv" ? "sv" : "en";
     const redirectUrl = getURL(localizedPath(lang, "/update-password"));
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
