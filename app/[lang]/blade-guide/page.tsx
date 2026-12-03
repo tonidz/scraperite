@@ -5,9 +5,9 @@ import { locales } from "@/i18n/config";
 import Image from "next/image";
 
 interface BladeGuidePageProps {
-  params: {
+  params: Promise<{
     lang: ValidLocale;
-  };
+  }>;
 }
 
 const chemicalResistanceData = [
