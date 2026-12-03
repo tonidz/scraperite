@@ -1,5 +1,6 @@
 "use client";
 
+import { localizedPath } from "@/i18n/paths";
 import { ShoppingBag, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/cart/cart-provider";
@@ -48,7 +49,7 @@ export function NavActions() {
   const handleSignOut = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
-    router.push(`/${lang}`);
+    router.push(localizedPath(lang));
   };
 
   return (
@@ -101,42 +102,40 @@ export function NavActions() {
         </AnimatePresence>
       </motion.div>
 
-      {isMounted && isAuthenticated ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="bg-white rounded-full w-10 h-10"
-            >
-              <User className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => router.push(`/${lang}/orders`)}>
-              {lang === "sv" ? "Mina Beställningar" : "My Orders"}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="bg-white rounded-full w-10 h-10"
+            aria-label={lang === "sv" ? "Konto och order" : "Account and orders"}
+          >
+            <User className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => router.push(localizedPath(lang, "/orders"))}>
+            {lang === "sv" ? "Mina order" : "My orders"}
+          </DropdownMenuItem>
+          {isMounted && isAuthenticated ? (
+            <>
+              <DropdownMenuItem onClick={() => router.push(localizedPath(lang, "/welcome"))}>
+                {lang === "sv" ? "Välkommen" : "Welcome"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push(localizedPath(lang, "/posts"))}>
+                {lang === "sv" ? "Inlägg" : "Posts"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleSignOut}>
+                {lang === "sv" ? "Logga ut" : "Sign out"}
+              </DropdownMenuItem>
+            </>
+          ) : (
+            <DropdownMenuItem onClick={() => router.push(localizedPath(lang, "/resellers"))}>
+              {lang === "sv" ? "Återförsäljare" : "Reseller sign-in"}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push(`/${lang}/welcome`)}>
-              {lang === "sv" ? "Välkommen" : "Welcome"}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push(`/${lang}/posts`)}>
-              {lang === "sv" ? "Inlägg" : "Posts"}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={handleSignOut}>
-              {lang === "sv" ? "Logga ut" : "Sign out"}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : (
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => router.push(`/${lang}/login`)}
-          className="bg-white rounded-full w-10 h-10"
-        >
-          <User className="h-4 w-4" />
-        </Button>
-      )}
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }

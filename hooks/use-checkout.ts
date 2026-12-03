@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { getStripe } from "@/lib/stripe/client";
 import { useCart } from "@/components/cart/cart-provider";
 import { useToast } from "./use-toast";
 import { useParams } from "next/navigation";
@@ -23,30 +22,42 @@ export function useCheckout() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          items: cart.items,
-          successUrl: `${window.location.origin}/${lang}/checkout/success`,
-          cancelUrl: `${window.location.origin}/${lang}/checkout/cancel`,
+          items: cart.items.map(({ id, priceId, quantity, price }) => ({
+            id, priceId, quantity, expectedUnitAmount: Math.round(price * 100),
+          })),
+          lang,
         }),
       });
 
-      const { sessionId, error } = await response.json();
-
-      if (error) throw new Error(error);
-
-      const stripe = await getStripe();
-      if (!stripe) throw new Error("Stripe failed to initialize");
-
-      const { error: stripeError } = await stripe.redirectToCheckout({
-        sessionId,
-      });
-
-      if (stripeError) throw stripeError;
+      const { url, error, prices, code } = await response.json();
+      if (response.status === 409 && Array.isArray(prices)) {
+        cart.updatePrices(prices);
+        toast({
+          title: lang === "en" ? "Prices updated" : "Priserna har uppdaterats",
+          description: lang === "en" ? "Review the new total and go to checkout again." : "Kontrollera den nya summan och gå sedan till kassan igen.",
+        });
+        return;
+      }
+      if (response.status === 409 && code === "stock") {
+        toast({
+          variant: "destructive",
+          title: lang === "en" ? "Stock has changed" : "Lagersaldot har ändrats",
+          description: lang === "en"
+            ? "One or more items are unavailable in the requested quantity. Adjust your cart and try again."
+            : "En eller flera artiklar finns inte i det antal du valt. Justera varukorgen och försök igen.",
+        });
+        return;
+      }
+      if (!response.ok || typeof url !== "string" || new URL(url).protocol !== "https:") {
+        throw new Error(typeof error === "string" ? error : "Checkout could not start");
+      }
+      window.location.assign(url);
     } catch (error) {
       console.error("Checkout error:", error);
       toast({
         variant: "destructive",
-        title: "Error",
-        description: "Something went wrong. Please try again.",
+        title: lang === "en" ? "Checkout could not start" : "Kassan kunde inte öppnas",
+        description: lang === "en" ? "Check your cart and try again." : "Kontrollera varukorgen och försök igen.",
       });
     } finally {
       setIsLoading(false);

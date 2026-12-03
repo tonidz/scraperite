@@ -1,3 +1,4 @@
+import { localizedPath } from "@/i18n/paths";
 import { getDictionary } from "@/i18n/get-dictionary";
 import type { ValidLocale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
@@ -48,10 +49,11 @@ const SRS100_PRODUCTS = [
 ];
 
 export default async function ResellerWelcomePage({
-  params: { lang },
+  params: routeParams,
 }: {
-  params: { lang: ValidLocale };
+  params: Promise<{ lang: ValidLocale }>;
 }) {
+  const { lang } = await routeParams;
   const dict = (await getDictionary(lang)) as Dictionary;
   const supabase = await createClient();
 
@@ -63,7 +65,7 @@ export default async function ResellerWelcomePage({
 
     if (userError || !user) {
       console.log("No authenticated user found");
-      redirect(`/${lang}/login`);
+      redirect(localizedPath(lang, "/login"));
     }
 
     const { data: profile, error: profileError } = await supabase
@@ -74,7 +76,7 @@ export default async function ResellerWelcomePage({
 
     if (profileError || !profile) {
       console.error("Profile error or not found:", profileError);
-      redirect(`/${lang}/login`);
+      redirect(localizedPath(lang, "/login"));
     }
 
     return (
@@ -153,6 +155,6 @@ export default async function ResellerWelcomePage({
     );
   } catch (error) {
     console.error("Error in ResellerWelcomePage:", error);
-    redirect(`/${lang}/login`);
+    redirect(localizedPath(lang, "/login"));
   }
 }

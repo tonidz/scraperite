@@ -1,5 +1,6 @@
 "use client";
 
+import { localizedPath } from "@/i18n/paths";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,7 +32,7 @@ export default function UpdatePasswordPage() {
           description: "Please request a new password reset link",
           variant: "destructive",
         });
-        router.push(`/${lang}/reset-password`);
+        router.push(localizedPath(lang, "/reset-password"));
         return;
       }
 
@@ -73,7 +74,7 @@ export default function UpdatePasswordPage() {
 
       // Redirect to login after successful password update
       setTimeout(() => {
-        router.push(`/${lang}/login`);
+        router.push(localizedPath(lang, "/login"));
       }, 1500);
     } catch (error: unknown) {
       toast({

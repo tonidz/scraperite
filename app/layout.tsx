@@ -1,21 +1,26 @@
 import './globals.css'
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
+import { headers } from 'next/headers'
+import { defaultLocale } from '@/i18n/config'
+import { canonicalOrigin } from '@/lib/storefront-seo'
 
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
+  metadataBase: canonicalOrigin,
   title: 'ScrapeRite - Professional Plastic Scrapers',
   description: 'Professional plastic scrapers for safe and efficient cleaning and scraping',
+  robots: { index: false, follow: false },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={(await headers()).get('x-scraperite-locale') === 'en' ? 'en' : defaultLocale} suppressHydrationWarning>
       <body className={inter.className}>{children}</body>
     </html>
   )

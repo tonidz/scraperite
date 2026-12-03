@@ -1,5 +1,6 @@
 "use client";
 
+import { localizedPath } from "@/i18n/paths";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
@@ -35,7 +36,7 @@ export function PostsGrid({
       {displayPosts.map((post) => (
         <Link
           key={post.id}
-          href={`/${lang}/use-cases/${post.id}`}
+          href={localizedPath(lang, `/use-cases/${post.id}`)}
           className="group"
         >
           <div className="bg-white overflow-hidden transition-transform hover:scale-105">

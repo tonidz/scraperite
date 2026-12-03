@@ -2,10 +2,11 @@ import { getDictionary } from '@/i18n/get-dictionary'
 import type { ValidLocale } from '@/i18n/config'
 
 export default async function SalesPage({
-  params: { lang },
+  params: routeParams,
 }: {
-  params: { lang: ValidLocale }
+  params: Promise<{ lang: ValidLocale }>
 }) {
+  const { lang } = await routeParams;
   const dict = await getDictionary(lang)
 
   return (

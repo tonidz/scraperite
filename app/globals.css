@@ -55,3 +55,7 @@ body {
     min-height: 100%;
   }
 }
+
+[data-storefront]:has([data-order-portal]) > header {
+  display: none;
+}

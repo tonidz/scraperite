@@ -1,36 +1,27 @@
-"use client"
+"use client";
 
-import { useRouter, usePathname } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { locales, localeNames, type ValidLocale } from '@/i18n/config'
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { locales, localeNames } from "@/i18n/config";
+import { localizedPath, splitLocalePath } from "@/i18n/paths";
 
 export function LanguageSwitcher() {
-  const router = useRouter()
-  const pathname = usePathname()
-
-  const switchLanguage = (locale: ValidLocale) => {
-    const newPath = pathname.replace(/^\/[a-z]{2}/, '')
-    router.push(`/${locale}${newPath}`)
-  }
+  const { lang, path } = splitLocalePath(usePathname() ?? "/");
 
   return (
-    <div className="relative group">
-      <Button variant="ghost" className="text-sm font-medium">
-        {localeNames[pathname.split('/')[1] as ValidLocale] ?? localeNames.en} ▼
-      </Button>
-      <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-        <div className="py-1">
-          {locales.map((locale) => (
-            <button
-              key={locale}
-              onClick={() => switchLanguage(locale)}
-              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-            >
-              {localeNames[locale]}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
+    <details className="relative">
+      <summary className="cursor-pointer rounded-full px-3 py-2 text-sm font-medium hover:bg-white">
+        {localeNames[lang]}
+      </summary>
+      <ul className="absolute right-0 z-10 mt-2 min-w-32 rounded-md border bg-white py-1 shadow-lg">
+        {locales.map((locale) => <li key={locale}>
+          <Link href={localizedPath(locale, path)} hrefLang={locale} lang={locale}
+            aria-current={lang === locale ? "page" : undefined}
+            className="block whitespace-nowrap px-4 py-2 text-sm hover:bg-[#FBF8F4] aria-[current=page]:font-semibold">
+            {localeNames[locale]}
+          </Link>
+        </li>)}
+      </ul>
+    </details>
+  );
 }

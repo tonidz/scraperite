@@ -1,5 +1,7 @@
 "use client";
 
+import { YoutubeEmbed } from "@/components/guide/youtube-embed";
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
@@ -74,23 +76,6 @@ export function PostCard({ post, onUpdate }: PostCardProps) {
     }
   };
 
-  const getVideoEmbedUrl = (url: string) => {
-    // Handle YouTube URLs
-    const youtubeMatch = url.match(
-      /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/
-    );
-    if (youtubeMatch) {
-      return `https://www.youtube.com/embed/${youtubeMatch[1]}`;
-    }
-
-    // Handle Vimeo URLs
-    const vimeoMatch = url.match(/vimeo\.com\/(?:.*#|.*)\/?([\d]+)/);
-    if (vimeoMatch) {
-      return `https://player.vimeo.com/video/${vimeoMatch[1]}`;
-    }
-
-    return url;
-  };
 
   if (isEditing) {
     return (
@@ -175,12 +160,7 @@ export function PostCard({ post, onUpdate }: PostCardProps) {
 
         {post.video_url && (
           <div className="mt-4 aspect-video">
-            <iframe
-              src={getVideoEmbedUrl(post.video_url)}
-              className="w-full h-full rounded-lg"
-              allowFullScreen
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            />
+            <YoutubeEmbed videoId={post.video_url} title={post.title} />
           </div>
         )}
       </div>

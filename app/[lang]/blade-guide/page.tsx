@@ -1,3 +1,4 @@
+import { staticPageMetadata } from "@/lib/storefront-seo";
 import { getDictionary } from "@/i18n/get-dictionary";
 import type { ValidLocale } from "@/i18n/config";
 import { locales } from "@/i18n/config";
@@ -125,8 +126,9 @@ export function generateStaticParams() {
 }
 
 export default async function BladeGuidePage({
-  params: { lang },
+  params: routeParams,
 }: BladeGuidePageProps) {
+  const { lang } = await routeParams;
   const dict = await getDictionary(lang);
 
   const edgePropertiesData = [
@@ -777,3 +779,5 @@ export default async function BladeGuidePage({
     </div>
   );
 }
+
+export const generateMetadata = staticPageMetadata("/blade-guide");

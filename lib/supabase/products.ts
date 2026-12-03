@@ -22,7 +22,7 @@ export async function getProductMetadata(
     .select("*")
     .eq("product_id", productId)
     .eq("lang", lang)
-    .single();
+    .maybeSingle();
 
   if (error) {
     console.error("Error fetching product metadata:", error);

@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
+import { YoutubeEmbed } from "./youtube-embed";
 import { CheckCircle2 } from "lucide-react";
 
 interface GuideProps {
@@ -19,20 +20,6 @@ interface GuideProps {
     };
   };
   videos?: string[]; // Array of YouTube video IDs
-}
-
-function YouTubeEmbed({ videoId }: { videoId: string }) {
-  return (
-    <div className="aspect-video">
-      <iframe
-        className="w-full h-full"
-        src={`https://www.youtube.com/embed/${videoId}`}
-        title="YouTube video player"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-      />
-    </div>
-  );
 }
 
 export function GuideSection({ dict, videos = [] }: GuideProps) {
@@ -100,7 +87,7 @@ export function GuideSection({ dict, videos = [] }: GuideProps) {
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <YouTubeEmbed videoId={videoId} />
+                  <div className="aspect-video"><YoutubeEmbed videoId={videoId} /></div>
                 </motion.div>
               ))}
             </div>

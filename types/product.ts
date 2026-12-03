@@ -13,6 +13,7 @@ export interface CartItem {
   description: string;
   price: number;
   priceId: string;
+  packageLabel?: string;
   image: string;
   quantity: number;
 }

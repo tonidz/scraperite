@@ -1,14 +1,16 @@
 import "../globals.css";
+import { notFound } from "next/navigation";
+import { BrandProvider } from "@/components/brand-logo";
 import { Providers } from "@/components/providers";
 import { Navbar } from "@/components/navbar/index";
 import { Footer } from "@/components/footer/footer";
 import { Toaster } from "@/components/ui/toaster";
 import { locales, type ValidLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import Script from "next/script";
 import { CookieConsent } from "@/components/cookie-consent";
 import { AuthProvider } from "@/lib/context/auth-context";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { readSiteSettings } from "@/lib/site-settings";
 
 export async function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -16,52 +18,32 @@ export async function generateStaticParams() {
 
 export default async function LocaleLayout({
   children,
-  params: { lang },
+  params: routeParams,
 }: {
   children: React.ReactNode;
-  params: { lang: ValidLocale };
+  params: Promise<{ lang: ValidLocale }>;
 }) {
-  const dict = await getDictionary(lang);
+  const { lang } = await routeParams;
+  if (!locales.includes(lang)) notFound();
+  const [dict, settings] = await Promise.all([getDictionary(lang), readSiteSettings()]);
 
   return (
-    <html lang={lang}>
-      <head>
-        {process.env.NEXT_PUBLIC_GA_ID && (
-          <>
-            <Script
-              strategy="afterInteractive"
-              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
-            />
-            <Script
-              id="gtag-init"
-              strategy="afterInteractive"
-              dangerouslySetInnerHTML={{
-                __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-            `,
-              }}
-            />
-          </>
-        )}
-      </head>
-      <body>
+    <div lang={lang}>
+      <BrandProvider light={settings.logo_url} dark={settings.logo_dark_url}>
         <AuthProvider>
           <Providers>
             <CartProvider>
-              <div className="flex flex-col min-h-screen">
+              <div className="flex min-h-screen flex-col" data-storefront>
                 <Navbar dict={dict.nav} />
-                <main className="flex-1 bg-[#FFE566]">
-                  {children}
-                </main>
-                <Footer dict={dict.footer} />
+                <main className="flex-1 bg-[#FBF8F4]">{children}</main>
+                <Footer lang={lang} dict={dict.footer} />
               </div>
               <Toaster />
             </CartProvider>
           </Providers>
         </AuthProvider>
-        <CookieConsent dict={dict.cookies.consent} />
-      </body>
-    </html>
+      </BrandProvider>
+      <CookieConsent lang={lang} analyticsId={process.env.NEXT_PUBLIC_GA_ID} />
+    </div>
   );
 }

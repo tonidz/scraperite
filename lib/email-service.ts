@@ -6,6 +6,45 @@ import { EmailData } from "@/types/email";
  * with fallback options if the primary method fails
  */
 export class EmailService {
+  static async sendTransactionalEmail(email: EmailData, idempotencyKey?: string) {
+    if (process.env.SCRAPERITE_LOCAL_SMTP === "true") {
+      return EmailService.sendToLocalInbox(email);
+    }
+
+    const key = process.env.EMAILIT_API_KEY;
+    const sender = process.env.EMAILIT_FROM_EMAIL;
+    if (!key || !sender) {
+      return { success: false, error: "Emailit sender or API key is missing" };
+    }
+
+    try {
+      const response = await fetch("https://api.emailit.com/v2/emails", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${key}`,
+          ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+        },
+        body: JSON.stringify({
+          from: `${process.env.EMAILIT_FROM_NAME || "ScrapeRite"} <${sender}>`,
+          to: email.to,
+          subject: email.subject,
+          html: email.html,
+          text: email.text,
+          tracking: false,
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) {
+        console.error("Emailit rejected a ScrapeRite email", response.status);
+        return { success: false, error: "Emailit did not accept the email" };
+      }
+      return { success: true, method: "emailit_api" };
+    } catch {
+      return { success: false, error: "Emailit could not be reached" };
+    }
+  }
+
   /**
    * Send an email using multiple methods with fallbacks
    * @param emailData The email data to send
@@ -16,10 +55,17 @@ export class EmailService {
     method?: string;
     error?: string;
   }> {
+    if (process.env.SCRAPERITE_LOCAL_SMTP === "true") {
+      return EmailService.sendToLocalInbox(emailData);
+    }
+
+    // Transport diagnostics may contain the message body or provider response.
+    const logger = emailData.sensitive ? { log() {}, error() {} } : console;
+
     // Try EmailIT API first
     if (process.env.EMAILIT_API_KEY) {
       try {
-        console.log("Attempting to send email via EmailIT API");
+        logger.log("Attempting to send email via EmailIT API");
 
         // Always use the configured sender email, not the user's email
         const fromName =
@@ -52,7 +98,7 @@ export class EmailService {
           apiEmailData.reply_to = replyToEmail;
         }
 
-        console.log("Sending email via EmailIT API to:", emailData.to);
+        logger.log("Sending email via EmailIT API to:", emailData.to);
 
         // Log API details (with partial masking for security)
         const apiKey = process.env.EMAILIT_API_KEY || "";
@@ -63,7 +109,7 @@ export class EmailService {
               )}`
             : "not set";
 
-        console.log("EmailIT API Key (masked):", maskedApiKey);
+        logger.log("EmailIT API Key (masked):", maskedApiKey);
 
         // Make the API request
         const response = await fetch("https://api.emailit.com/v1/emails", {
@@ -78,31 +124,31 @@ export class EmailService {
         // Check response
         if (response.ok) {
           const data = await response.json();
-          console.log("Email sent successfully via EmailIT API:", data);
+          logger.log("Email sent successfully via EmailIT API:", data);
           return { success: true, method: "emailit_api" };
         } else {
           const errorText = await response.text();
-          console.error("EmailIT API error:", response.status, errorText);
+          logger.error("EmailIT API error:", response.status, errorText);
 
           // Try to parse the error response if it's JSON
           try {
             if (errorText.trim().startsWith("{")) {
               const errorJson = JSON.parse(errorText);
-              console.error("EmailIT API error details:", errorJson);
+              logger.error("EmailIT API error details:", errorJson);
             } else {
-              console.error(
+              logger.error(
                 "EmailIT API error text (truncated):",
                 errorText.substring(0, 200) +
                   (errorText.length > 200 ? "..." : "")
               );
             }
           } catch (parseError) {
-            console.error("Error parsing API error response:", parseError);
+            logger.error("Error parsing API error response:", parseError);
           }
 
           // Try an alternative format if we get a 422 error
           if (response.status === 422) {
-            console.log("Trying alternative API format...");
+            logger.log("Trying alternative API format...");
 
             // Try with content array format instead
             const alternativeApiData: any = {
@@ -139,14 +185,14 @@ export class EmailService {
 
             if (alternativeResponse.ok) {
               const data = await alternativeResponse.json();
-              console.log(
+              logger.log(
                 "Email sent successfully via alternative EmailIT API format:",
                 data
               );
               return { success: true, method: "emailit_api_alternative" };
             } else {
               const altErrorText = await alternativeResponse.text();
-              console.error(
+              logger.error(
                 "Alternative EmailIT API error:",
                 alternativeResponse.status,
                 altErrorText
@@ -159,7 +205,7 @@ export class EmailService {
           );
         }
       } catch (apiError) {
-        console.error("Error using EmailIT API:", apiError);
+        logger.error("Error using EmailIT API:", apiError);
         // Continue to next method if this fails
       }
     }
@@ -167,7 +213,7 @@ export class EmailService {
     // Try EmailIT SMTP as second option
     if (process.env.EMAILIT_SMTP_KEY) {
       try {
-        console.log("Attempting to send email via EmailIT SMTP");
+        logger.log("Attempting to send email via EmailIT SMTP");
 
         // Create a transporter using EmailIT SMTP
         const transporter = nodemailer.createTransport({
@@ -183,14 +229,14 @@ export class EmailService {
           socketTimeout: 10000, // 10 seconds
         });
 
-        console.log("SMTP transporter created, verifying connection...");
+        logger.log("SMTP transporter created, verifying connection...");
 
         // Verify SMTP connection before sending
         try {
           await transporter.verify();
-          console.log("SMTP connection verified successfully");
+          logger.log("SMTP connection verified successfully");
         } catch (verifyError: any) {
-          console.error("SMTP connection verification failed:", verifyError);
+          logger.error("SMTP connection verification failed:", verifyError);
           throw new Error(
             `SMTP connection failed: ${verifyError.message || "Unknown error"}`
           );
@@ -216,17 +262,17 @@ export class EmailService {
           ...(emailData.fromEmail && { replyTo: emailData.fromEmail }),
         });
 
-        console.log(
+        logger.log(
           `Email sent successfully via EmailIT SMTP: ${info.messageId}`
         );
         return { success: true, method: "emailit_smtp" };
       } catch (smtpError) {
-        console.error("Error using EmailIT SMTP:", smtpError);
+        logger.error("Error using EmailIT SMTP:", smtpError);
         // Log more detailed error information
         if (smtpError instanceof Error) {
-          console.error("SMTP Error name:", smtpError.name);
-          console.error("SMTP Error message:", smtpError.message);
-          console.error("SMTP Error stack:", smtpError.stack);
+          logger.error("SMTP Error name:", smtpError.name);
+          logger.error("SMTP Error message:", smtpError.message);
+          logger.error("SMTP Error stack:", smtpError.stack);
         }
         // Continue to next method if this fails
       }
@@ -239,7 +285,7 @@ export class EmailService {
       process.env.SMTP_PASS
     ) {
       try {
-        console.log("Attempting to send email via direct SMTP");
+        logger.log("Attempting to send email via direct SMTP");
 
         // Create a transporter using direct SMTP
         const transporter = nodemailer.createTransport({
@@ -253,11 +299,11 @@ export class EmailService {
           connectionTimeout: 15000, // 15 seconds
           greetingTimeout: 10000, // 10 seconds
           socketTimeout: 15000, // 15 seconds
-          debug: true, // Enable debug output
-          logger: true, // Log information to the console
+          debug: !emailData.sensitive,
+          logger: !emailData.sensitive,
         });
 
-        console.log("Direct SMTP transporter created with settings:", {
+        logger.log("Direct SMTP transporter created with settings:", {
           host: process.env.SMTP_HOST,
           port: process.env.SMTP_PORT || "587",
           secure: process.env.SMTP_SECURE === "true",
@@ -283,17 +329,17 @@ export class EmailService {
           ...(emailData.fromEmail && { replyTo: emailData.fromEmail }),
         });
 
-        console.log(
+        logger.log(
           `Email sent successfully via direct SMTP: ${info.messageId}`
         );
         return { success: true, method: "direct_smtp" };
       } catch (smtpError) {
-        console.error("Error using direct SMTP:", smtpError);
+        logger.error("Error using direct SMTP:", smtpError);
         // Log more detailed error information
         if (smtpError instanceof Error) {
-          console.error("Direct SMTP Error name:", smtpError.name);
-          console.error("Direct SMTP Error message:", smtpError.message);
-          console.error("Direct SMTP Error stack:", smtpError.stack);
+          logger.error("Direct SMTP Error name:", smtpError.name);
+          logger.error("Direct SMTP Error message:", smtpError.message);
+          logger.error("Direct SMTP Error stack:", smtpError.stack);
         }
         // Continue to next method if this fails
       }
@@ -302,8 +348,8 @@ export class EmailService {
     // Try Gmail as final fallback
     if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
       try {
-        console.log("Attempting to send email via Gmail");
-        console.log("Gmail settings:", {
+        logger.log("Attempting to send email via Gmail");
+        logger.log("Gmail settings:", {
           user: process.env.GMAIL_USER ? "Set" : "Not set",
           appPassword: process.env.GMAIL_APP_PASSWORD ? "Set" : "Not set",
         });
@@ -315,16 +361,16 @@ export class EmailService {
             user: process.env.GMAIL_USER,
             pass: process.env.GMAIL_APP_PASSWORD,
           },
-          debug: true, // Enable debug output
-          logger: true, // Log information to the console
+          debug: !emailData.sensitive,
+          logger: !emailData.sensitive,
         });
 
         // Verify connection
         try {
           await transporter.verify();
-          console.log("Gmail SMTP connection verified successfully");
+          logger.log("Gmail SMTP connection verified successfully");
         } catch (verifyError: any) {
-          console.error(
+          logger.error(
             "Gmail SMTP connection verification failed:",
             verifyError
           );
@@ -353,15 +399,15 @@ export class EmailService {
           ...(emailData.fromEmail && { replyTo: emailData.fromEmail }),
         });
 
-        console.log(`Email sent successfully via Gmail: ${info.messageId}`);
+        logger.log(`Email sent successfully via Gmail: ${info.messageId}`);
         return { success: true, method: "gmail" };
       } catch (gmailError) {
-        console.error("Error using Gmail:", gmailError);
+        logger.error("Error using Gmail:", gmailError);
         // Log more detailed error information
         if (gmailError instanceof Error) {
-          console.error("Gmail Error name:", gmailError.name);
-          console.error("Gmail Error message:", gmailError.message);
-          console.error("Gmail Error stack:", gmailError.stack);
+          logger.error("Gmail Error name:", gmailError.name);
+          logger.error("Gmail Error message:", gmailError.message);
+          logger.error("Gmail Error stack:", gmailError.stack);
         }
         return {
           success: false,
@@ -375,11 +421,43 @@ export class EmailService {
     }
 
     // If we get here, all methods failed
-    console.error("All email sending methods failed");
+    logger.error("All email sending methods failed");
     return {
       success: false,
       method: "all_failed",
       error: "All email sending methods failed or no methods configured",
     };
+  }
+
+  private static async sendToLocalInbox(emailData: EmailData) {
+    if (process.env.NODE_ENV !== "development") {
+      return { success: false, error: "Local email delivery is only available in development" };
+    }
+
+    try {
+      const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
+      const site = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000");
+      const loopback = ["localhost", "127.0.0.1", "[::1]"];
+      if (!loopback.includes(supabase.hostname) || !loopback.includes(site.hostname)) {
+        return { success: false, error: "Local email delivery requires a local app and Supabase project" };
+      }
+
+      const transporter = nodemailer.createTransport({
+        host: "127.0.0.1",
+        port: 54325,
+        secure: false,
+        connectionTimeout: 5000,
+      });
+      await transporter.sendMail({
+        from: "ScrapeRite <noreply@example.test>",
+        to: emailData.to,
+        subject: emailData.subject,
+        text: emailData.text,
+        html: emailData.html,
+      });
+      return { success: true, method: "local_inbox" };
+    } catch {
+      return { success: false, error: "Could not deliver to the local email inbox" };
+    }
   }
 } 

@@ -1,62 +1,61 @@
 import { notFound } from "next/navigation";
-import { getDictionary } from "@/i18n/get-dictionary";
 import { ProductDetails } from "@/components/products/product-details";
-import { RelatedProducts } from "@/components/products/related-products";
-import { getProduct, getProducts } from "@/lib/stripe/products";
+import { StructuredData } from "@/components/structured-data";
+import { getProduct, getProductPackages, getProducts } from "@/lib/stripe/products";
 import type { ValidLocale } from "@/i18n/config";
-import { locales } from "@/i18n/config";
 import { getProductMetadata } from "@/lib/supabase/products";
+import { bricolage } from "@/lib/fonts";
+import { canonicalOrigin, productSeoDefaults, publicPageUrl, storefrontMetadata } from "@/lib/storefront-seo";
+import styles from "@/components/products/product-details.module.css";
 
 interface ProductPageProps {
-  params: {
+  params: Promise<{
     lang: ValidLocale;
     id: string;
-  };
+  }>;
 }
 
-export async function generateStaticParams() {
-  const products = await getProducts();
-
-  return locales.flatMap((lang) =>
-    products.map((product) => ({
-      lang,
-      id: product.id,
-    }))
-  );
+export async function generateMetadata({ params: routeParams }: ProductPageProps) {
+  const { lang, id } = await routeParams;
+  const product = await getProduct(id);
+  if (!product) notFound();
+  return storefrontMetadata(lang, `/products/${id}`, productSeoDefaults(lang, product));
 }
 
 export default async function ProductPage({
-  params: { lang, id },
+  params: routeParams,
 }: ProductPageProps) {
-  const dict = await getDictionary(lang);
+  const { lang, id } = await routeParams;
   const product = await getProduct(id);
-  const allProducts = await getProducts();
-  const [metadata] = await Promise.all([
-    getProductMetadata(id, lang),
-    getProduct(id),
-  ]);
+  if (!product) notFound();
 
-  if (!product || !metadata) {
-    notFound();
-  }
+  const [allProducts, metadata, packages] = await Promise.all([
+    getProducts(),
+    getProductMetadata(id, lang),
+    getProductPackages(product),
+  ]);
+  const series = product.metadata.series;
+  const related = allProducts.filter((other) =>
+    other.id !== id && (!series || other.metadata.series === series)
+  ).slice(0, 4);
+  const url = publicPageUrl(lang, `/products/${id}`);
+  const sku = product.metadata.sku || product.metadata.SKU || product.metadata.article_number;
 
   return (
-    <div className="min-h-screen py-8">
-      <div className="max-w-7xl mx-auto px-4">
-        <ProductDetails
-          product={product}
-          metadata={metadata}
-          dict={dict.products}
-        />
-        <RelatedProducts
-          products={allProducts}
-          currentProductId={product.id}
-          dict={{
-            title: dict.products.relatedTitle,
-            shopNow: dict.products.shopNow,
-          }}
-        />
-      </div>
+    <div className={`${styles.product} ${bricolage.variable}`} data-storefront-product>
+      {product.defaultPrice && product.images.length > 0 && <StructuredData data={{
+        "@context": "https://schema.org", "@type": "Product", name: product.name,
+        description: productSeoDefaults(lang, product).description,
+        image: product.images.map((image) => new URL(image, canonicalOrigin).href),
+        sku,
+        brand: { "@type": "Brand", name: "ScrapeRite" },
+        offers: {
+          "@type": "Offer", url, price: product.defaultPrice.unitAmount / 100,
+          priceCurrency: product.defaultPrice.currency.toUpperCase(),
+          availability: product.stockAvailable === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+        },
+      }} />}
+      <ProductDetails key={id} product={product} packages={packages} metadata={metadata} related={related} lang={lang} />
     </div>
   );
 }

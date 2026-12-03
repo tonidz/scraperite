@@ -1,5 +1,6 @@
 "use client";
 
+import { localizedPath } from "@/i18n/paths";
 import { useState } from "react";
 import { useRouter, useSearchParams, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -25,13 +26,13 @@ type RegisterStep = 1 | 2;
 export function AuthForm({ dict }: AuthFormProps) {
   const params = useParams();
   const lang = params.lang as string;
-  const [mode, setMode] = useState<AuthMode>("login");
   const [registerStep, setRegisterStep] = useState<RegisterStep>(1);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [mode, setMode] = useState<AuthMode>(() => searchParams.get("mode") === "register" ? "register" : "login");
   const redirectTo = searchParams.get("redirect") || "/";
   const { refreshAuth } = useAuth();
 
@@ -176,7 +177,7 @@ export function AuthForm({ dict }: AuthFormProps) {
       });
 
       router.refresh();
-      router.push(`/${lang}/welcome`);
+      router.push(localizedPath(lang, "/welcome"));
     } catch (error: any) {
       toast({
         title: lang === "sv" ? "Fel" : "Error",
@@ -225,7 +226,7 @@ export function AuthForm({ dict }: AuthFormProps) {
       });
 
       router.refresh();
-      router.push(`/${lang}/welcome`);
+      router.push(localizedPath(lang, "/welcome"));
     } catch (error: any) {
       toast({
         title: lang === "sv" ? "Fel" : "Error",
@@ -374,7 +375,7 @@ export function AuthForm({ dict }: AuthFormProps) {
 
                 <div className="text-right">
                   <Link 
-                    href={`/${lang}/reset-password`}
+                    href={localizedPath(lang, "/reset-password")}
                     className="text-sm text-gray-500 hover:text-black transition-colors"
                   >
                     {text.forgotPassword}

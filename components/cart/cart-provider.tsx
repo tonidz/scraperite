@@ -7,16 +7,19 @@ import {
   ReactNode,
   useEffect,
 } from "react";
+import type { CheckoutPrice } from "@/lib/stripe/checkout-cart";
 import { type CartItem } from "@/types/product";
 
 interface CartContextType {
   items: CartItem[];
   isOpen: boolean;
   addItem: (item: CartItem) => void;
-  removeItem: (id: string) => void;
-  updateQuantity: (id: string, quantity: number) => void;
+  removeItem: (id: string, priceId?: string) => void;
+  updateQuantity: (id: string, quantity: number, priceId?: string) => void;
+  updatePrices: (prices: CheckoutPrice[]) => void;
   clearCart: () => void;
   toggleCart: () => void;
+  setCartOpen: (open: boolean) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -39,40 +42,40 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   // Save cart items to localStorage whenever they change
   useEffect(() => {
     if (typeof window !== "undefined") {
-      localStorage.setItem("cart", JSON.stringify(items));
+      if (items.length) localStorage.setItem("cart", JSON.stringify(items));
+      else localStorage.removeItem("cart");
     }
   }, [items]);
 
   const addItem = (item: CartItem) => {
-    setItems((prevItems) => {
-      const existingItem = prevItems.find(
-        (i) => i.id.toString() === item.id.toString()
-      );
-
-      if (existingItem) {
-        return prevItems.map((i) =>
-          i.id.toString() === item.id.toString()
-            ? { ...i, quantity: i.quantity + 1 }
-            : i
-        );
-      }
-
-      return [...prevItems, { ...item, quantity: 1 }];
+    if (!Number.isSafeInteger(item.quantity) || item.quantity < 1) return;
+    setItems((previous) => {
+      const match = (line: CartItem) => line.id === item.id && line.priceId === item.priceId;
+      if (!previous.some(match)) return [...previous, item];
+      return previous.map((line) => match(line) ? { ...item, quantity: line.quantity + item.quantity } : line);
     });
   };
 
-  const removeItem = (id: string) => {
-    setItems((prevItems) =>
-      prevItems.filter((item) => item.id.toString() !== id.toString())
-    );
+  const removeItem = (id: string, priceId?: string) => {
+    setItems((previous) => previous.filter((line) =>
+      line.id !== id || (priceId !== undefined && line.priceId !== priceId)
+    ));
   };
 
-  const updateQuantity = (id: string, quantity: number) => {
-    setItems((prevItems) =>
-      prevItems.map((item) =>
-        item.id.toString() === id.toString() ? { ...item, quantity } : item
-      )
-    );
+  const updateQuantity = (id: string, quantity: number, priceId?: string) => {
+    if (!Number.isSafeInteger(quantity) || quantity < 1) return;
+    setItems((previous) => previous.map((line) =>
+      line.id === id && (priceId === undefined || line.priceId === priceId)
+        ? { ...line, quantity }
+        : line
+    ));
+  };
+
+  const updatePrices = (prices: CheckoutPrice[]) => {
+    setItems((previous) => previous.map((line) => {
+      const match = prices.find((price) => price.productId === line.id && price.priceId === line.priceId);
+      return match ? { ...line, price: match.amount / 100 } : line;
+    }));
   };
 
   const clearCart = () => {
@@ -94,8 +97,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         addItem,
         removeItem,
         updateQuantity,
+        updatePrices,
         clearCart,
         toggleCart,
+        setCartOpen: setIsOpen,
       }}
     >
       {children}

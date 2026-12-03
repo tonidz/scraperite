@@ -1,5 +1,6 @@
 "use client";
 
+import { localizedPath } from "@/i18n/paths";
 import { type StripeProduct } from '@/lib/stripe/products';
 import { ProductImage } from './product-image';
 import { ProductInfo } from './product-info';
@@ -21,7 +22,7 @@ export function ProductCard({ product, dict }: ProductCardProps) {
   if (!product.defaultPrice) return null;
 
   const handleNavigate = () => {
-    router.push(`/${lang}/products/${product.id}`);
+    router.push(localizedPath(lang, `/products/${product.id}`));
   };
 
   return (
