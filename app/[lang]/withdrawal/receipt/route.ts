@@ -4,7 +4,6 @@ import { guestCookieOptions, hashGuestToken, parseGuestToken } from "@/lib/guest
 import { notifyWithdrawal, readWithdrawalReceipt, withdrawalCookie, withdrawalFields, withdrawalProof, type Withdrawal } from "@/lib/withdrawals";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { validators } from "@/lib/utils/validation";
-import type { ValidLocale } from "@/i18n/config";
 
 const noStore = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
 
@@ -18,7 +17,7 @@ export async function GET() {
   } });
 }
 
-export async function POST(request: Request, { params: routeParams }: { params: Promise<{ lang: ValidLocale }> }) {
+export async function POST(request: Request, { params: routeParams }: { params: Promise<{ lang: string }> }) {
   const params = await routeParams;
   const lang = params.lang === "en" ? "en" : "sv";
   const url = new URL(request.url);
