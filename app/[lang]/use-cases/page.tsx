@@ -7,7 +7,7 @@ import { UseCaseVideo } from "@/components/use-cases/use-case-video";
 import styles from "@/components/use-cases/use-cases.module.css";
 import type { ValidLocale } from "@/i18n/config";
 import { bricolage } from "@/lib/fonts";
-import { getUseCases, parseUseCaseTopic, useCaseLabel, useCaseTopics } from "@/lib/use-cases";
+import { getUseCases, parseUseCaseTopic, useCaseLabel as getUseCaseLabel, useCaseTopics } from "@/lib/use-cases";
 import { createClient } from "@/lib/supabase/server";
 
 const icons = { hem: Home, bil: Car, bat: Sailboat, industri: Factory };
@@ -45,7 +45,7 @@ export default async function UseCasesPage({
         <nav id="omraden" className={styles.filters} aria-label={sv ? "Filtrera användningsområden" : "Filter uses"}>
           {filters.map((filter) => {
             const Icon = filter ? icons[filter] : LayoutGrid;
-            const label = filter ? useCaseLabel(filter, lang) : (sv ? "Alla" : "All");
+            const label = filter ? getUseCaseLabel(filter, lang) : (sv ? "Alla" : "All");
             const count = getUseCases(lang, filter).length;
             return (
               <Link key={filter ?? "all"} href={filter ? `${path}?topic=${filter}#omraden` : `${path}#omraden`}
@@ -64,7 +64,7 @@ export default async function UseCasesPage({
               <article key={item.id} className={styles.card}>
                 <div className={styles.cardTop}>
                   <span className={styles.icon}><Icon size={26} aria-hidden="true" /></span>
-                  <span className={styles.tag}>{useCaseLabel(item.category, lang)}</span>
+                  <span className={styles.tag}>{getUseCaseLabel(item.category, lang)}</span>
                 </div>
                 <h2>{item.title}</h2>
                 <p>{item.description}</p>
