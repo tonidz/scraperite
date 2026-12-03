@@ -53,7 +53,7 @@ export function NavActions() {
   };
 
   return (
-    <div className="flex items-center gap-x-4">
+    <div className="flex items-center gap-x-4 max-[720px]:gap-x-2">
       <motion.div
         animate={isAnimating ? { scale: [1, 1.3, 1] } : {}}
         transition={{ duration: 0.4, ease: "easeOut" }}
@@ -63,9 +63,10 @@ export function NavActions() {
           variant="ghost"
           size="icon"
           onClick={() => cart.toggleCart()}
-          className="bg-white rounded-full w-10 h-10 relative"
+          aria-label={lang === "sv" ? "Varukorg" : "Cart"}
+          className="relative h-10 w-10 rounded-full bg-white max-[720px]:size-11"
         >
-          <ShoppingBag className="h-4 w-4" />
+          <ShoppingBag className="h-4 w-4 max-[720px]:size-6" />
         </Button>
 
         <AnimatePresence>
@@ -107,10 +108,10 @@ export function NavActions() {
           <Button
             variant="ghost"
             size="icon"
-            className="bg-white rounded-full w-10 h-10"
+            className="h-10 w-10 rounded-full bg-white max-[720px]:size-11"
             aria-label={lang === "sv" ? "Konto och order" : "Account and orders"}
           >
-            <User className="h-4 w-4" />
+            <User className="h-4 w-4 max-[720px]:size-6" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
