@@ -233,7 +233,8 @@
   min-height: 44px;
   padding: 10px 20px;
   border-radius: 999px;
-  background: var(--accent);
+  background: #b74812;
+  color: white;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -244,7 +245,7 @@
 }
 
 .buy:hover {
-  background: #e96219;
+  background: #9c3d10;
 }
 
 .features {
@@ -382,6 +383,10 @@
   .mainImage {
     min-height: 0;
     max-height: 55svh;
+  }
+
+  .related {
+    display: none;
   }
 
   .buyPanel {
