@@ -1,3 +1,4 @@
+import { StorefrontAccountIcon } from "@/components/navbar/storefront-icons";
 import { localizedPath } from "@/i18n/paths";
 import { staticPageMetadata } from "@/lib/storefront-seo";
 import Link from "next/link";
@@ -72,7 +73,10 @@ export default async function ResellerApplication({ params: routeParams, searchP
                 <label>{sv ? "E-postadress" : "Email address"}
                   <input className="mt-1 w-full rounded-lg border border-[#D9CFC4] p-3" name="email" type="email" required autoComplete="email" maxLength={254} />
                 </label>
-                <button className="rounded-full bg-[#F26B1D] px-6 py-3 font-bold">{sv ? "Skicka inloggningslänk" : "Send sign-in link"}</button>
+                <button className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F26B1D] px-6 py-3 font-bold">
+                  <StorefrontAccountIcon className="size-4 shrink-0" />
+                  {sv ? "Skicka inloggningslänk" : "Send sign-in link"}
+                </button>
               </form>
             )}
           </>

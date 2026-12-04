@@ -15,6 +15,7 @@ export interface StripeProduct {
     id: string
     unitAmount: number
     currency: string
+    label?: string | null
   } | null
   metadata: {
     [key: string]: string
@@ -52,7 +53,7 @@ function formatShopProduct(product: ShopProduct): StripeProduct {
     metadata: product.metadata,
     catalogNameEdited: product.imported_name === null || product.name !== product.imported_name,
     catalogDescriptionEdited: product.description !== product.imported_description,
-    defaultPrice: pack ? { id: pack.id, unitAmount: shopPackageAmount(pack), currency: CURRENCY.toLowerCase() } : null,
+    defaultPrice: pack ? { id: pack.id, unitAmount: shopPackageAmount(pack), currency: CURRENCY.toLowerCase(), label: pack.label } : null,
   };
 }
 

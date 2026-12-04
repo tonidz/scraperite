@@ -26,6 +26,7 @@ export function ProductActions({ product, dict }: ProductActionsProps) {
       description: product.description || "",
       price: product.defaultPrice.unitAmount / 100,
       priceId: product.defaultPrice.id,
+      packageLabel: product.defaultPrice.label ?? undefined,
       image: product.images[0],
       quantity: 1,
     });

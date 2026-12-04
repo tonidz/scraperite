@@ -41,6 +41,7 @@ export function HeroContent({ dict, product }: HeroContentProps) {
       description: product.description || "",
       price: product.defaultPrice.unitAmount / 100,
       priceId: product.defaultPrice.id,
+      packageLabel: product.defaultPrice.label ?? undefined,
       image: product.images[0] || "/bred.png",
       quantity: 1,
     });

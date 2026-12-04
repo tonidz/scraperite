@@ -33,6 +33,7 @@ function AddProduct({ product, label, lang }: { product: CatalogProduct; label: 
         description: product.description ?? "",
         price: product.defaultPrice.unitAmount / 100,
         priceId: product.defaultPrice.id,
+        packageLabel: product.defaultPrice.label ?? undefined,
         image: productImage(product),
         quantity: 1,
       });

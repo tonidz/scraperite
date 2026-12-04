@@ -1,7 +1,7 @@
 "use client";
 
 import { localizedPath } from "@/i18n/paths";
-import { ShoppingBag, User } from "lucide-react";
+import { StorefrontAccountIcon, StorefrontBagIcon } from "./storefront-icons";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/cart/cart-provider";
 import {
@@ -64,9 +64,9 @@ export function NavActions() {
           size="icon"
           onClick={() => cart.toggleCart()}
           aria-label={lang === "sv" ? "Varukorg" : "Cart"}
-          className="relative h-10 w-10 rounded-full bg-white max-[720px]:size-11"
+          className="relative h-10 w-10 rounded-full bg-[#1F1B17] text-white hover:bg-[#3B322B] hover:text-white max-[720px]:size-11 max-[720px]:bg-white max-[720px]:text-[#1F1B17] max-[720px]:hover:text-[#1F1B17]"
         >
-          <ShoppingBag className="h-4 w-4 max-[720px]:size-6" />
+          <StorefrontBagIcon className="h-4 w-4 max-[720px]:size-6" />
         </Button>
 
         <AnimatePresence>
@@ -75,7 +75,7 @@ export function NavActions() {
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0, opacity: 0 }}
-              className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold rounded-full min-w-[20px] h-5 flex items-center justify-center px-1"
+              className="absolute -top-1 -right-1 bg-[#F26B1D] text-[#1F1B17] text-xs font-bold rounded-full min-w-[20px] h-5 flex items-center justify-center px-1"
             >
               <motion.span
                 key={totalItems}
@@ -97,7 +97,7 @@ export function NavActions() {
               animate={{ scale: 2, opacity: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, ease: "easeOut" }}
-              className="absolute inset-0 bg-red-500 rounded-full pointer-events-none"
+              className="absolute inset-0 bg-[#F26B1D] rounded-full pointer-events-none"
             />
           )}
         </AnimatePresence>
@@ -108,10 +108,10 @@ export function NavActions() {
           <Button
             variant="ghost"
             size="icon"
-            className="h-10 w-10 rounded-full bg-white max-[720px]:size-11"
+            className="h-10 w-10 rounded-full border border-[#ECE4DB] bg-white max-[720px]:size-11"
             aria-label={lang === "sv" ? "Konto och order" : "Account and orders"}
           >
-            <User className="h-4 w-4 max-[720px]:size-6" />
+            <StorefrontAccountIcon className="h-4 w-4 max-[720px]:size-6" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
