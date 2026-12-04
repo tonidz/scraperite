@@ -1,8 +1,10 @@
 "use client";
 
+import { ExternalLink, Play } from "lucide-react";
+import { useState } from "react";
 import { useParams } from "next/navigation";
 import { FooterCookieButton } from "@/components/footer/footer-cookie-button";
-import { useCookiePreferences } from "@/lib/cookie-preferences";
+import { saveCookiePreferences, useCookiePreferences } from "@/lib/cookie-preferences";
 
 function videoSource(input: string) {
   if (/^[A-Za-z0-9_-]{11}$/.test(input)) {
@@ -27,16 +29,44 @@ function videoSource(input: string) {
   }
 }
 
-export function YoutubeEmbed({ videoId, title }: { videoId: string; title?: string }) {
+export function YoutubeEmbed({ videoId, title, presentation }: { videoId: string; title?: string; presentation?: "demo" }) {
   const { lang } = useParams();
   const sv = lang !== "en";
   const preferences = useCookiePreferences();
+  const [play, setPlay] = useState(false);
   const source = videoSource(videoId);
   if (!source) return null;
   if (source.embed && preferences?.video) {
-    return <iframe src={source.embed} title={title || (sv ? "Demovideo" : "Demonstration video")}
-      className="h-full w-full" loading="lazy" referrerPolicy="strict-origin-when-cross-origin"
-      allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />;
+    const embed = new URL(source.embed);
+    if (play) embed.searchParams.set("autoplay", "1");
+    return <iframe src={embed.href} title={title || (sv ? "Demovideo" : "Demonstration video")}
+      className={presentation === "demo" ? "absolute inset-0 block h-full w-full" : "h-full w-full"} loading={play ? "eager" : "lazy"} referrerPolicy="strict-origin-when-cross-origin"
+      allow={play ? "autoplay; encrypted-media; picture-in-picture; fullscreen" : "encrypted-media; picture-in-picture; fullscreen"} allowFullScreen />;
+  }
+
+  if (presentation === "demo") {
+    return <div className="flex h-full min-h-[250px] flex-col items-center justify-center gap-3 bg-[#2A2520] p-5 text-center text-sm text-white sm:p-8">
+      <span className="grid size-12 place-items-center rounded-full bg-white/10" aria-hidden="true"><Play size={22} /></span>
+      <strong className="[font-family:var(--font-bricolage)] text-2xl">{title}</strong>
+      {source.embed && <p className="max-w-sm text-[#E8E0D8]">{sv
+        ? "Videon ligger på YouTube. Tillåt externa videor för att spela den här."
+        : "This video is on YouTube. Allow external videos to play it here."}</p>}
+      <div className="flex flex-wrap justify-center gap-2">
+        {source.embed && <button type="button" className="brand-button min-h-[46px] rounded-full px-5 font-bold" onClick={() => {
+          saveCookiePreferences(preferences?.statistics ?? false, true);
+          setPlay(true);
+        }}>
+          {sv ? "Tillåt och spela" : "Allow and play"}
+        </button>}
+        <a className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white px-4 font-semibold"
+          href={source.external} target="_blank" rel="noopener noreferrer">
+          {sv ? "Öppna på YouTube" : "Open on YouTube"} <ExternalLink size={15} aria-hidden="true" />
+        </a>
+      </div>
+      {source.embed && <span className="text-[#E8E0D8] underline underline-offset-2">
+        <FooterCookieButton label={sv ? "Cookieinställningar" : "Cookie settings"} />
+      </span>}
+    </div>;
   }
 
   return <div className="flex h-full flex-col items-center justify-center gap-2 bg-[#1F1B17] p-4 text-center text-sm text-white">
