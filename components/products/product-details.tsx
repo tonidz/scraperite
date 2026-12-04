@@ -89,6 +89,13 @@ export function ProductDetails({ product, brand, chapters, packages, related, me
       <div className={styles.hero}>
         <div className={`${styles.container} ${styles.heroGrid}`}>
           <div className={styles.media}>
+            <nav className={styles.breadcrumbs} aria-label={sv ? "Brödsmulor" : "Breadcrumb"}>
+              <ol>
+                <li><Link href={localizedPath(lang)}>{sv ? "Start" : "Home"}</Link></li>
+                <li><span aria-hidden="true">/</span><Link href={localizedPath(lang, "/collections")}>{sv ? "Produkter" : "Products"}</Link></li>
+                <li><span aria-hidden="true">/</span><span aria-current="page">{title}</span></li>
+              </ol>
+            </nav>
             {image && (
               <div className={styles.mainImage}>
                 <Image src={image} alt={title} fill priority sizes="(max-width: 720px) 100vw, 55vw" />
@@ -96,11 +103,19 @@ export function ProductDetails({ product, brand, chapters, packages, related, me
             )}
             {related.length > 0 && (
               <div className={styles.related}>
-                <strong>{product.metadata.series ? (sv ? "Fler i serien" : "More from this series") :
-                  (sv ? "Fler produkter" : "More products")}</strong>
+                <h2>{product.metadata.series ? (sv ? "Fler blad i serien" : "More from this blade series") :
+                  (sv ? "Fler produkter" : "More products")}</h2>
                 <ul>
                   {related.map((item) => (
-                    <li key={item.id}><Link href={localizedPath(lang, `/products/${item.id}`)}>{item.name}</Link></li>
+                    <li key={item.id}>
+                      <Link href={localizedPath(lang, `/products/${item.id}`)}>
+                        {item.images[0] && <Image src={item.images[0]} alt="" width={50} height={50} className={styles.relatedImage} />}
+                        <span className={styles.relatedCopy}>
+                          <strong>{item.name}</strong>
+                          {item.defaultPrice?.label && <small>{item.defaultPrice.label}</small>}
+                        </span>
+                      </Link>
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -185,13 +200,16 @@ export function ProductDetails({ product, brand, chapters, packages, related, me
         </div>
       </nav>
 
-      {productChapters.map(({ id }) => {
+      {productChapters.map(({ id }, index) => {
         const chapter = chapters.find(item => item.chapter === id);
         const defaultCopy = chapterDefaults[id];
+        const imageLayout = chapter?.image_url
+          ? `${styles.storyWithImage}${index % 2 === 0 ? ` ${styles.imageLeft}` : ""}`
+          : "";
         return (
           <section id={id} key={id} className={id === "ytor" ? `${styles.storyChapter} ${styles.darkChapter}` : styles.storyChapter}>
-            <div className={`${styles.container}${chapter?.image_url ? ` ${styles.storyWithImage}` : ""}`}>
-              <div>
+            <div className={`${styles.container} ${imageLayout}`}>
+              <div className={styles.storyCopy}>
                 <h2>{chapter?.heading ?? defaultCopy.heading}</h2>
                 <p>{chapter?.body ?? defaultCopy.body}</p>
                 {id === "ytor" && <Link href={localizedPath(lang, "/use-cases")}>{sv ? "Se användningsområden" : "See applications"}</Link>}
