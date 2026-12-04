@@ -60,11 +60,13 @@ function SalesChart({ daily }: { daily: Day[] }) {
         </g>;
       })}
     </svg>
-    <table className="sr-only">
-      <caption>Försäljning per dag</caption>
-      <thead><tr><th>Datum</th><th>Privatkunder</th><th>Återförsäljare</th></tr></thead>
-      <tbody>{daily.map(day => <tr key={day.day}><th>{shortDate.format(new Date(day.day))}</th><td>{formatMoney(day.retail)}</td><td>{formatMoney(day.wholesale)}</td></tr>)}</tbody>
-    </table>
+    <div className="sr-only">
+      <table>
+        <caption>Försäljning per dag</caption>
+        <thead><tr><th>Datum</th><th>Privatkunder</th><th>Återförsäljare</th></tr></thead>
+        <tbody>{daily.map(day => <tr key={day.day}><th>{shortDate.format(new Date(day.day))}</th><td>{formatMoney(day.retail)}</td><td>{formatMoney(day.wholesale)}</td></tr>)}</tbody>
+      </table>
+    </div>
   </>;
 }
 
