@@ -1,77 +1,89 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { localizedPath } from "@/i18n/paths";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Script from "next/script";
+import { usePathname } from "next/navigation";
+import { splitLocalePath } from "@/i18n/paths";
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
+import { cookiePreferenceSeconds, openCookieSettingsEvent, saveCookiePreferences, useCookiePreferences } from "@/lib/cookie-preferences";
 
-interface CookieConsentProps {
-  dict: {
-    title: string;
-    description: string;
-    accept: string;
-    decline: string;
-    customize: string;
-  };
-}
+export function CookieConsent({ lang, analyticsId }: { lang: "sv" | "en"; analyticsId?: string }) {
+  const sv = lang === "sv";
+  const pathname = usePathname() ?? "";
+  const preferences = useCookiePreferences();
+  const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [draft, setDraft] = useState({ statistics: false, video: false });
+  const lastPage = useRef("");
+  const id = analyticsId && /^G-[A-Z0-9]{5,20}$/.test(analyticsId) ? analyticsId : null;
+  const statistics = Boolean(id && preferences?.statistics);
+  const publicPage = /^(?:\/|\/(?:collections|products\/prod_[a-zA-Z0-9_]+|use-cases|blade-guide|demo)\/?)$/.test(splitLocalePath(pathname).path);
 
-export function CookieConsent({ dict }: CookieConsentProps) {
-  const [showBanner, setShowBanner] = useState(false);
-
+  useEffect(() => setHydrated(true), []);
   useEffect(() => {
-    // Check if user has already made a choice
-    const consent = localStorage.getItem("cookie-consent");
-    if (!consent) {
-      setShowBanner(true);
-    } else if (consent === "accepted") {
-      // Initialize GA only if cookies were accepted
-      initializeGA();
+    const open = () => {
+      setDraft({ statistics: preferences?.statistics ?? false, video: preferences?.video ?? false });
+      setEditing(true);
+    };
+    window.addEventListener(openCookieSettingsEvent, open);
+    return () => window.removeEventListener(openCookieSettingsEvent, open);
+  }, [preferences?.statistics, preferences?.video]);
+  useEffect(() => {
+    if (!id) return;
+    Reflect.set(window, `ga-disable-${id}`, !statistics || !publicPage);
+    if (!statistics || !publicPage) {
+      lastPage.current = "";
+      return;
     }
-  }, []);
-
-  const initializeGA = () => {
-    // Initialize Google Analytics
-    window.gtag("js", new Date());
-    window.gtag("config", "G-6Y7D03NM4P", {
-      page_path: window.location.pathname,
+    if (!ready || pathname === lastPage.current) return;
+    const runtime = window as Window & { dataLayer?: IArguments[] };
+    const layer = (runtime.dataLayer ??= []);
+    if (!runtime.gtag) {
+      runtime.gtag = function () { layer.push(arguments); };
+      runtime.gtag("js", new Date());
+    }
+    runtime.gtag("config", id, {
+      send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+      cookie_expires: cookiePreferenceSeconds, page_location: new URL(pathname, location.origin).href, page_referrer: "",
     });
-  };
+    runtime.gtag("event", "page_view", { page_location: new URL(pathname, location.origin).href, page_referrer: "" });
+    lastPage.current = pathname;
+  }, [id, publicPage, pathname, ready, statistics]);
 
-  const acceptCookies = () => {
-    localStorage.setItem("cookie-consent", "accepted");
-    setShowBanner(false);
-    initializeGA();
-  };
+  function save(statisticsChoice: boolean, videoChoice: boolean) {
+    if (id && !statisticsChoice) Reflect.set(window, `ga-disable-${id}`, true);
+    saveCookiePreferences(statisticsChoice, videoChoice);
+    setEditing(false);
+  }
 
-  const declineCookies = () => {
-    localStorage.setItem("cookie-consent", "declined");
-    setShowBanner(false);
-  };
-
-  if (!showBanner) return null;
-
-  return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50">
-      <div className="max-w-7xl mx-auto p-4 md:p-6">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex-1">
-            <h3 className="text-lg font-semibold mb-2">{dict.title}</h3>
-            <p className="text-gray-600 text-sm">{dict.description}</p>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={declineCookies}
-              className="text-gray-600"
-            >
-              {dict.decline}
-            </Button>
-            <Button size="sm" onClick={acceptCookies}>
-              {dict.accept}
-            </Button>
+  return <>
+    {id && statistics && publicPage && <Script strategy="afterInteractive" key={id}
+      src={`https://www.googletagmanager.com/gtag/js?id=${id}`} onReady={() => setReady(true)} />}
+    {hydrated && (editing || !preferences) && (
+      <aside className="fixed inset-x-0 bottom-0 z-[60] border-t border-[#ECE4DB] bg-white p-4 shadow-lg sm:p-6" aria-labelledby="cookie-title">
+        <div className="mx-auto max-w-[1160px] space-y-3">
+          <h2 id="cookie-title" className="text-lg font-bold">{sv ? "Dina cookieval" : "Your cookie choices"}</h2>
+          <p className="text-sm">{sv
+            ? "Nödvändig lagring håller igång varukorgen och inloggningen. Du väljer om vi får använda statistik och externa videor."
+            : "Essential storage keeps your cart and sign-in working. You can choose analytics and external videos."}
+            {" "}<Link href={localizedPath(lang, "/cookie-policy")} className="underline">{sv ? "Cookiepolicy" : "Cookie policy"}</Link>
+          </p>
+          {editing && <div className="flex flex-wrap gap-4 text-sm">
+            {id && <label><input type="checkbox" checked={draft.statistics} onChange={(event) => setDraft({ ...draft, statistics: event.target.checked })} /> {sv ? "Besöksstatistik" : "Analytics"}</label>}
+            <label><input type="checkbox" checked={draft.video} onChange={(event) => setDraft({ ...draft, video: event.target.checked })} /> {sv ? "Externa videor" : "External videos"}</label>
+          </div>}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" type="button" onClick={() => save(false, false)}>{sv ? "Bara nödvändiga" : "Essential only"}</Button>
+            <Button variant="outline" type="button" onClick={() => save(Boolean(id), true)}>{sv ? "Tillåt alla" : "Allow all"}</Button>
+            {editing ? <Button variant="outline" type="button" onClick={() => save(Boolean(id && draft.statistics), draft.video)}>
+              {sv ? "Spara val" : "Save choices"}
+            </Button> : <Button variant="ghost" type="button" onClick={() => setEditing(true)}>{sv ? "Välj själv" : "Choose settings"}</Button>}
           </div>
         </div>
-      </div>
-    </div>
-  );
+      </aside>
+    )}
+  </>;
 }

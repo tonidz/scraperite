@@ -1,5 +1,6 @@
 "use client";
 
+import { localizedPath } from "@/i18n/paths";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,7 +62,7 @@ export default function ResetPasswordPage() {
             <p className="text-sm text-gray-500">
               Click the link in the email to reset your password. The link will expire in 1 hour.
             </p>
-            <Link href={`/${lang}/login`}>
+            <Link href={localizedPath(lang, "/login")}>
               <Button variant="outline" className="w-full">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to login
@@ -101,7 +102,7 @@ export default function ResetPasswordPage() {
         </form>
 
         <div className="text-center">
-          <Link href={`/${lang}/login`}>
+          <Link href={localizedPath(lang, "/login")}>
             <Button variant="link" className="text-sm">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to login

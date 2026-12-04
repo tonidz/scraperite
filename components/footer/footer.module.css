@@ -1,0 +1,47 @@
+.compact {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  :global([data-storefront]:has([data-storefront-home])) .regular {
+    display: none;
+  }
+
+  :global([data-storefront]:has([data-storefront-home])) .compact {
+    display: grid;
+    gap: 18px;
+    padding: 28px 20px 24px;
+  }
+
+  .compact .contact,
+  .compact ul {
+    color: #ded5cd;
+    font-size: 0.875rem;
+  }
+
+  .compact summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    border-top: 1px solid #4a423b;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .compact summary::-webkit-details-marker { display: none; }
+  .compact details[open] summary svg { transform: rotate(180deg); }
+
+  .compact ul {
+    display: grid;
+    gap: 8px;
+    padding-bottom: 16px;
+  }
+
+  .compact .copyright {
+    color: #c9bfb5;
+    font-size: 0.75rem;
+  }
+}

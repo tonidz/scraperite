@@ -9,7 +9,7 @@ interface ProductImageProps {
 
 export function ProductImage({ src, alt }: ProductImageProps) {
   return (
-    <div className="aspect-[4/3] relative mb-4 overflow-hidden rounded-lg bg-white group">
+    <div className="aspect-[4/3] relative mb-4 overflow-hidden rounded-lg group">
       <Image
         src={src}
         alt={alt}

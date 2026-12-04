@@ -1,5 +1,6 @@
 "use server";
 
+import { localizedPath } from "@/i18n/paths";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
@@ -63,7 +64,6 @@ export async function signup(formData: FormData) {
             country: formData.get("country") as string,
             vat_number: formData.get("vatNumber") as string,
             business_type: formData.get("businessType") as string,
-            status: 'pending'
           });
 
         if (profileError) {
@@ -158,9 +158,8 @@ export async function requestPasswordReset(formData: FormData) {
   }
 
   try {
-    // Get the language from the form data or default to 'en'
-    const lang = formData.get('lang') || 'en';
-    const redirectUrl = getURL(`/${lang}/update-password`);
+    const lang = formData.get("lang") === "sv" ? "sv" : "en";
+    const redirectUrl = getURL(localizedPath(lang, "/update-password"));
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: redirectUrl,

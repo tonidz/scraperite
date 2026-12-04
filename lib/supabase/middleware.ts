@@ -1,10 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import type { ValidLocale } from "@/i18n/config";
+import { localizedPath, splitLocalePath } from "@/i18n/paths";
 
-export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({
-    request,
-  });
+export async function updateSession(request: NextRequest, lang?: ValidLocale, destination?: string) {
+  function makeResponse() {
+    const headers = new Headers(request.headers);
+    if (lang) headers.set("x-scraperite-locale", lang);
+    const options = { request: { headers } };
+    return destination ? NextResponse.rewrite(destination, options) : NextResponse.next(options);
+  }
+  let supabaseResponse = makeResponse();
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,9 +24,7 @@ export async function updateSession(request: NextRequest) {
           cookiesToSet.forEach(({ name, value, options }) =>
             request.cookies.set(name, value)
           );
-          supabaseResponse = NextResponse.next({
-            request,
-          });
+          supabaseResponse = makeResponse();
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options)
           );
@@ -33,27 +37,13 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Get the pathname of the request
-  const path = request.nextUrl.pathname;
-
-  // Extract the language code from the URL (first segment)
-  const langCode = path.split('/')[1];
-
-  // Check if the path requires authentication
-  const isAuthPath = path.includes('/resellers/welcome');
-  const isPublicPath = 
-    path === `/${langCode}` || 
-    path === `/${langCode}/login` || 
-    path === `/${langCode}/resellers` ||
-    path.startsWith(`/${langCode}/products`) ||
-    path.startsWith(`/${langCode}/blade-guide`) ||
-    path.includes('/auth');
-
-  // If the path requires authentication and there's no user, redirect to login
-  if (!user && isAuthPath) {
+  const route = splitLocalePath(request.nextUrl.pathname);
+  if (!user && route.path === "/resellers/welcome") {
     const url = request.nextUrl.clone();
-    url.pathname = `/${langCode}/login`;
-    return NextResponse.redirect(url);
+    url.pathname = localizedPath(route.lang, "/login");
+    const response = NextResponse.redirect(url);
+    supabaseResponse.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
+    return response;
   }
 
   return supabaseResponse;

@@ -1,5 +1,7 @@
 "use client";
 
+import { YoutubeEmbed } from "@/components/guide/youtube-embed";
+
 import { createClient } from "@/lib/supabase/client";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -12,23 +14,6 @@ export default function UseCaseDetailPage() {
   const [post, setPost] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  const getVideoEmbedUrl = (url: string) => {
-    // Handle YouTube URLs
-    const youtubeMatch = url.match(
-      /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/
-    );
-    if (youtubeMatch) {
-      return `https://www.youtube.com/embed/${youtubeMatch[1]}`;
-    }
-
-    // Handle Vimeo URLs
-    const vimeoMatch = url.match(/vimeo\.com\/(?:.*#|.*)\/?([\d]+)/);
-    if (vimeoMatch) {
-      return `https://player.vimeo.com/video/${vimeoMatch[1]}`;
-    }
-
-    return url;
-  };
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -78,11 +63,7 @@ export default function UseCaseDetailPage() {
 
         {post.video_url && (
           <div className="mt-8 aspect-video">
-            <iframe
-              src={getVideoEmbedUrl(post.video_url)}
-              className="w-full h-full rounded-lg"
-              allowFullScreen
-            />
+            <YoutubeEmbed videoId={post.video_url} title={post.title} />
           </div>
         )}
       </article>

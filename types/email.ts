@@ -5,6 +5,7 @@ export interface EmailData {
   text?: string;
   fromName?: string;
   fromEmail?: string;
+  sensitive?: boolean;
 }
 
 export interface EmailTemplate {
