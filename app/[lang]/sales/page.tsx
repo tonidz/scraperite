@@ -10,7 +10,7 @@ export default async function SalesPage({
   const dict = await getDictionary(lang)
 
   return (
-    <main className="min-h-screen bg-[#FFE566] py-8">
+    <main className="min-h-screen bg-white py-8">
       <div className="max-w-7xl mx-auto px-4">
         <h1 className="text-4xl font-bold mb-8">{dict.nav.sales}</h1>
         {/* Sales content will go here */}

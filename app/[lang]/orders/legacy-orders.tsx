@@ -182,7 +182,7 @@ export default function OrdersPage() {
 
   if (loading || !dict) {
     return (
-      <div className="min-h-screen bg-[#FFE566] pt-24 pb-12">
+      <div className="min-h-screen bg-white pt-24 pb-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <Skeleton className="h-10 w-48 mb-8" />
           <div className="space-y-4">
@@ -197,7 +197,7 @@ export default function OrdersPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#FFE566] pt-24 pb-12 flex items-center justify-center">
+      <div className="min-h-screen bg-white pt-24 pb-12 flex items-center justify-center">
         <Card className="max-w-md w-full mx-4">
           <CardContent className="pt-6 text-center">
             <Package className="h-16 w-16 mx-auto mb-4 text-gray-400" />
@@ -215,7 +215,7 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFE566] pt-24 pb-12">
+    <div className="min-h-screen bg-white pt-24 pb-12">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         <h1 className="text-3xl font-bold mb-8">{dict.title}</h1>
 

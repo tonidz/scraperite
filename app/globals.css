@@ -51,7 +51,7 @@ body {
 
   html,
   body {
-    @apply bg-[#FFE566];
+    @apply bg-white;
     min-height: 100%;
   }
 }

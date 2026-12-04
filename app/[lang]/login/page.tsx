@@ -15,7 +15,7 @@ export default async function Page({
   const dict = await getDictionary(lang);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#FFE566] to-[#FFD700] pt-24 pb-12 px-4">
+    <div className="min-h-screen bg-white pt-24 pb-12 px-4">
       <div className="max-w-md mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-3xl sm:text-4xl font-bold mb-3 text-black">
