@@ -80,7 +80,7 @@ export async function saveFeaturedProducts(lang: string, form: FormData) {
   const { error } = await client.from("storefront_site_settings")
     .update({
       featured_count: count,
-      featured_product_ids: slots.map((id) => availableIds.has(id) ? id : ""),
+      featured_product_ids: slots.map((id, index) => availableIds.has(id) && slots.indexOf(id) === index ? id : ""),
     }).eq("id", true).select("id").single();
   if (error) redirect(`${returnUrl}&state=error`);
 
