@@ -21,6 +21,7 @@ export function NavActions() {
   const params = useParams();
   const router = useRouter();
   const lang = params.lang as string;
+  const cartLabel = lang === "sv" ? "Varukorg" : "Cart";
   const { isAuthenticated, refreshAuth } = useAuth();
   const [isAnimating, setIsAnimating] = useState(false);
   const [prevItemCount, setPrevItemCount] = useState(0);
@@ -61,12 +62,12 @@ export function NavActions() {
       >
         <Button
           variant="ghost"
-          size="icon"
           onClick={() => cart.toggleCart()}
-          aria-label={lang === "sv" ? "Varukorg" : "Cart"}
-          className="relative h-10 w-10 rounded-full bg-[#1F1B17] text-white hover:bg-[#3B322B] hover:text-white max-[720px]:size-11 max-[720px]:bg-white max-[720px]:text-[#1F1B17] max-[720px]:hover:text-[#1F1B17]"
+          aria-label={cartLabel}
+          className="relative gap-2 rounded-full bg-[#1F1B17] font-semibold text-white hover:bg-[#3B322B] hover:text-white max-[720px]:size-11 max-[720px]:bg-white max-[720px]:px-0 max-[720px]:text-[#1F1B17] max-[720px]:hover:text-[#1F1B17]"
         >
           <StorefrontBagIcon className="h-4 w-4 max-[720px]:size-6" />
+          <span className="max-[720px]:hidden">{cartLabel}</span>
         </Button>
 
         <AnimatePresence>
