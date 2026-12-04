@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Mail, RotateCcw, Settings, ShoppingCart, Store, Tag, Users } from "lucide-react";
+import { LayoutDashboard, Mail, RotateCcw, Stamp, Settings, ShoppingCart, Store, Tag, Users } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { localizedPath, splitLocalePath } from "@/i18n/paths";
 import styles from "./admin.module.css";
@@ -10,7 +10,7 @@ import styles from "./admin.module.css";
 const sections = [
   ["", "Översikt", LayoutDashboard], ["/orders", "Order", ShoppingCart],
   ["/resellers", "Återförsäljare", Store], ["/pricing", "Produkter & priser", Tag],
-  ["/customers", "Kunder", Users], ["/withdrawals", "Ångerärenden", RotateCcw],
+  ["/brands", "Varumärken", Stamp], ["/customers", "Kunder", Users], ["/withdrawals", "Ångerärenden", RotateCcw],
   ["/emails", "Mejlmallar", Mail], ["/settings", "Inställningar", Settings],
 ] as const;
 

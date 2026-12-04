@@ -21,12 +21,13 @@ export type ShopProduct = {
   metadata: Record<string, string>;
   default_price_id: string | null;
   active: boolean;
+  brand_id: string | null;
   stock_quantity: number | null;
   stock_reserved: number;
   packages: ShopPackage[];
 };
 
-const productFields = "id,name,imported_name,imported_description,description,images,metadata,default_price_id,active,stock_quantity,stock_reserved,packages:storefront_packages!storefront_packages_product_id_fkey(*)";
+const productFields = "id,name,imported_name,imported_description,description,images,metadata,default_price_id,active,brand_id,stock_quantity,stock_reserved,packages:storefront_packages!storefront_packages_product_id_fkey(*)";
 
 export const readShopProduct = cache(async (id: string) => {
   const { data, error } = await getSupabaseAdmin().from("storefront_products").select(productFields).eq("id", id).maybeSingle();

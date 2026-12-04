@@ -8,6 +8,7 @@ export interface StripeProduct {
   description: string | null
   images: string[]
   stockAvailable: number | null
+  brandId?: string | null
   catalogNameEdited?: boolean
   catalogDescriptionEdited?: boolean
   defaultPrice: {
@@ -47,6 +48,7 @@ function formatShopProduct(product: ShopProduct): StripeProduct {
     description: product.description,
     images: product.images,
     stockAvailable: availableStock(product),
+    brandId: product.brand_id,
     metadata: product.metadata,
     catalogNameEdited: product.imported_name === null || product.name !== product.imported_name,
     catalogDescriptionEdited: product.description !== product.imported_description,

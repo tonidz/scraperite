@@ -8,6 +8,7 @@ import { CreditCard, Store, Truck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
 import type { ValidLocale } from "@/i18n/config";
+import type { ProductBrand } from "@/lib/product-brands";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_OPTIONS } from "@/lib/stripe/config";
 import type { ProductPackage, StripeProduct } from "@/lib/stripe/products";
 import type { ProductMetadata } from "@/lib/supabase/products";
@@ -15,13 +16,14 @@ import styles from "./product-details.module.css";
 
 interface ProductDetailsProps {
   product: StripeProduct;
+  brand: ProductBrand | null;
   packages: ProductPackage[];
   related: StripeProduct[];
   metadata: ProductMetadata | null;
   lang: ValidLocale;
 }
 
-export function ProductDetails({ product, packages, related, metadata, lang }: ProductDetailsProps) {
+export function ProductDetails({ product, brand, packages, related, metadata, lang }: ProductDetailsProps) {
   const cart = useCart();
   const sv = lang === "sv";
   const [packageId, setPackageId] = useState(packages[0]?.id);
@@ -123,7 +125,12 @@ export function ProductDetails({ product, packages, related, metadata, lang }: P
             </div>
           </div>
           <div className={styles.buyPanel}>
-            <Link href={localizedPath(lang)} className={styles.brandTag}><BrandLogo width={118} /></Link>
+            {brand ? (
+              <div className={styles.brandTag}>
+                {brand.logo_url ? <Image src={brand.logo_url} alt={brand.name} width={118} height={48}
+                  className="h-12 w-[118px] object-contain" unoptimized /> : brand.name}
+              </div>
+            ) : <Link href={localizedPath(lang)} className={styles.brandTag}><BrandLogo width={118} /></Link>}
             <h1>{title}</h1>
             {product.description && <p>{product.description}</p>}
             <a href="#story" className={styles.storyLink}>{sv ? "Läs hela berättelsen" : "Read the story"}</a>

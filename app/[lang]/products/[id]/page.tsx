@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { readProductBrand } from "@/lib/product-brands";
 import { ProductDetails } from "@/components/products/product-details";
 import { StructuredData } from "@/components/structured-data";
 import { getProduct, getProductPackages, getProducts } from "@/lib/stripe/products";
@@ -29,10 +30,11 @@ export default async function ProductPage({
   const product = await getProduct(id);
   if (!product) notFound();
 
-  const [allProducts, metadata, packages] = await Promise.all([
+  const [allProducts, metadata, packages, brand] = await Promise.all([
     getProducts(),
     getProductMetadata(id, lang),
     getProductPackages(product),
+    product.brandId ? readProductBrand(product.brandId) : null,
   ]);
   const series = product.metadata.series;
   const related = allProducts.filter((other) =>
@@ -48,14 +50,14 @@ export default async function ProductPage({
         description: productSeoDefaults(lang, product).description,
         image: product.images.map((image) => new URL(image, canonicalOrigin).href),
         sku,
-        brand: { "@type": "Brand", name: "ScrapeRite" },
+        brand: { "@type": "Brand", name: brand?.name ?? "ScrapeRite" },
         offers: {
           "@type": "Offer", url, price: product.defaultPrice.unitAmount / 100,
           priceCurrency: product.defaultPrice.currency.toUpperCase(),
           availability: product.stockAvailable === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
         },
       }} />}
-      <ProductDetails key={id} product={product} packages={packages} metadata={metadata} related={related} lang={lang} />
+      <ProductDetails key={id} brand={brand} product={product} packages={packages} metadata={metadata} related={related} lang={lang} />
     </div>
   );
 }

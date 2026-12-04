@@ -113,6 +113,23 @@ export async function saveProduct(lang: string, productId: string, form: FormDat
   redirect(`${path}state=saved`);
 }
 
+export async function saveProductBrandSelection(lang: string, productId: string, form: FormData) {
+  const client = await staffClient();
+  const path = adminPath(lang, productId);
+  const brand = field(form, "brand_id");
+  if (!productIdPattern.test(productId) || !form.has("brand_id") || (brand && !uuidPattern.test(brand))) {
+    redirect(`${path}state=brand#produkt`);
+  }
+
+  const { data, error } = await client.from("storefront_products")
+    .update({ brand_id: brand || null }).eq("id", productId).select("id").maybeSingle();
+  if (error?.code === "23503") redirect(`${path}state=brand#produkt`);
+  if (error || !data) redirect(`${path}state=error#produkt`);
+
+  refreshStorefront(productId);
+  redirect(`${path}state=brand_saved#produkt`);
+}
+
 export async function savePublicPrice(lang: string, productId: string, priceId: string, form: FormData) {
   const client = await staffClient();
   const path = adminPath(lang, productId);
