@@ -1,6 +1,6 @@
 export const blades = [
   {
-    id: "orange", code: "GPO", color: "#F26B1D", edge: "#C9520F", min: -50, max: 65,
+    id: "orange", code: "GPO", color: "#F26B1D", edge: "#C9520F", min: -50, max: 49,
     sv: { colorName: "Orange", name: "Orange – allround", description: "Mjukt och flexibelt, med god kemikalietålighet.", uses: ["Trämöbler och golv", "LCD-skärmar", "Glaskeramikhällar", "Stenbänkskivor"] },
     en: { colorName: "Orange", name: "Orange – general purpose", description: "Soft and flexible, with good chemical resistance.", uses: ["Wooden furniture and floors", "LCD screens", "Glass-ceramic hobs", "Stone worktops"] },
   },
@@ -10,7 +10,7 @@ export const blades = [
     en: { colorName: "Blue", name: "Medium blue – polycarbonate", description: "A durable, flexible blade for curves and uneven surfaces.", uses: ["Ceramic and stone", "Laminate and vinyl", "Boat maintenance above and below the waterline"] },
   },
   {
-    id: "yellow", code: "HYL / ACY", color: "#F5C518", edge: "#C99A00", min: -40, max: 49,
+    id: "yellow", code: "HYL / ACY", color: "#F5C518", edge: "#C99A00", min: -40, max: 65,
     sv: { colorName: "Gul", name: "Hård gul – akryl", description: "Det styvaste bladet. Det ligger plant på hårda ytor men kan gå av vid tryck rakt nedåt.", uses: ["Glas", "Kakel", "Hårda, plana ytor"] },
     en: { colorName: "Yellow", name: "Hard yellow – acrylic", description: "The most rigid blade. It lies flat on hard surfaces and can break under downward pressure.", uses: ["Glass", "Tile", "Hard, flat surfaces"] },
   },
