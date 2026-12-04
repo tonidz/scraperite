@@ -5,6 +5,9 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { getStaffUser } from "@/lib/resellers";
+import { productChapters, type ProductChapterId } from "@/lib/product-chapters";
+import { saveStorefrontImage } from "@/lib/storefront-media";
+import type { ValidLocale } from "@/i18n/config";
 import { readShopProduct } from "@/lib/shop-catalog";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
@@ -111,6 +114,41 @@ export async function saveProduct(lang: string, productId: string, form: FormDat
   if (error) redirect(`${path}state=error`);
   refreshStorefront(productId);
   redirect(`${path}state=saved`);
+}
+
+export async function saveProductChapter(
+  lang: ValidLocale, productId: string, contentLang: ValidLocale, chapter: ProductChapterId, form: FormData,
+) {
+  const client = await staffClient();
+  const base = localizedPath(lang, "/admin/pricing");
+  if (!productIdPattern.test(productId) || !["sv", "en"].includes(contentLang) ||
+      !productChapters.some(section => section.id === chapter)) redirect(`${base}?state=chapter_input#produkt`);
+
+  const path = `${base}?product=${productId}&contentLang=${contentLang}&chapter=${chapter}`;
+  const heading = field(form, "heading");
+  const body = field(form, "body");
+  const imageAlt = field(form, "image_alt");
+  if (heading.length > 160 || body.length > 12000 || imageAlt.length > 250 ||
+      !["heading", "body", "image_alt", "image_url"].every(name => form.has(name))) {
+    redirect(`${path}&state=chapter_input#produktavsnitt`);
+  }
+
+  if (!await readShopProduct(productId)) redirect(`${base}?state=chapter_input#produkt`);
+  const imageUrl = await saveStorefrontImage(client, form, "image_url", "product-chapters", path);
+  const { error } = await client.from("storefront_product_chapters").upsert({
+    product_id: productId,
+    lang: contentLang,
+    chapter,
+    heading: heading || null,
+    body: body || null,
+    image_url: imageUrl,
+    image_alt: imageUrl && imageAlt ? imageAlt : null,
+  }, { onConflict: "product_id,lang,chapter" });
+
+  if (error) redirect(`${path}&state=error#produktavsnitt`);
+  refreshStorefront(productId);
+  revalidatePath(localizedPath(contentLang, `/products/${productId}`));
+  redirect(`${path}&state=chapter_saved#produktavsnitt`);
 }
 
 export async function saveProductBrandSelection(lang: string, productId: string, form: FormData) {

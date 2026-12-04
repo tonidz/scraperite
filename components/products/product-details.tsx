@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
 import type { ValidLocale } from "@/i18n/config";
 import type { ProductBrand } from "@/lib/product-brands";
+import { defaultProductChapters, productChapters, type ProductChapter } from "@/lib/product-chapters";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_OPTIONS } from "@/lib/stripe/config";
 import type { ProductPackage, StripeProduct } from "@/lib/stripe/products";
 import type { ProductMetadata } from "@/lib/supabase/products";
@@ -17,13 +18,14 @@ import styles from "./product-details.module.css";
 interface ProductDetailsProps {
   product: StripeProduct;
   brand: ProductBrand | null;
+  chapters: ProductChapter[];
   packages: ProductPackage[];
   related: StripeProduct[];
   metadata: ProductMetadata | null;
   lang: ValidLocale;
 }
 
-export function ProductDetails({ product, brand, packages, related, metadata, lang }: ProductDetailsProps) {
+export function ProductDetails({ product, brand, chapters, packages, related, metadata, lang }: ProductDetailsProps) {
   const cart = useCart();
   const sv = lang === "sv";
   const [packageId, setPackageId] = useState(packages[0]?.id);
@@ -69,12 +71,9 @@ export function ProductDetails({ product, brand, packages, related, metadata, la
     cart.setCartOpen(true);
   }
 
-  const links = [
-    { id: "story", label: sv ? "Berättelsen" : "The story" },
-    { id: "sa-funkar", label: sv ? "Så funkar det" : "How it works" },
-    { id: "ytor", label: sv ? "Ytor" : "Surfaces" },
-    { id: "byta", label: sv ? "Hållare & återvinning" : "Holders & recycling" },
-  ];
+  const chapterDefaults = defaultProductChapters(lang,
+    product.catalogDescriptionEdited ? product.description : metadata?.description);
+  const links: { id: string; label: string }[] = productChapters.map(chapter => ({ id: chapter.id, label: chapter[lang] }));
   if (specifications.length) links.push({ id: "data", label: sv ? "Teknisk data" : "Specifications" });
 
   const text = sv ? {
@@ -186,36 +185,27 @@ export function ProductDetails({ product, brand, packages, related, metadata, la
         </div>
       </nav>
 
-      <section id="story" className={styles.storyChapter}>
-        <div className={styles.container}>
-          <h2>{sv ? "Ett blad för jobbet." : "A blade for the job."}</h2>
-          <p>{sv ? "Etiketter, färg och andra rester kan sitta hårt. Ett plastblad hjälper dig att komma åt längs kanter och på släta ytor." :
-            "Labels, paint and other residue can be hard to remove. A plastic blade lets you reach along edges and across smooth surfaces."}</p>
-        </div>
-      </section>
-      <section id="sa-funkar" className={styles.storyChapter}>
-        <div className={styles.container}>
-          <h2>{sv ? "Så funkar det" : "How it works"}</h2>
-          <p>{(product.catalogDescriptionEdited ? product.description : metadata?.description) || (sv
-            ? "Välj rätt blad för materialet och prova på en undanskymd yta först."
-            : "Choose the right blade for the material and try it on an inconspicuous spot first.")}</p>
-        </div>
-      </section>
-      <section id="ytor" className={`${styles.storyChapter} ${styles.darkChapter}`}>
-        <div className={styles.container}>
-          <h2>{sv ? "Hemma, i bilen och i verkstaden." : "At home, in the car and in the workshop."}</h2>
-          <p>{sv ? "Se vilka blad som passar för olika ytor och jobb." : "Find suitable blades for different surfaces and jobs."}</p>
-          <Link href={localizedPath(lang, "/use-cases")}>{sv ? "Se användningsområden" : "See applications"}</Link>
-        </div>
-      </section>
-      <section id="byta" className={styles.storyChapter}>
-        <div className={styles.container}>
-          <h2>{sv ? "Hållare & återvinning" : "Holders & recycling"}</h2>
-          <p>{sv ? "Se bladguiden för att välja rätt hållare. Sortera förpackning och använda blad enligt anvisningarna där du bor." :
-            "See the blade guide to choose the right holder. Follow local instructions for disposing of packaging and used blades."}</p>
-          <Link href={localizedPath(lang, "/blade-guide")}>{sv ? "Öppna bladguiden" : "Open the blade guide"}</Link>
-        </div>
-      </section>
+      {productChapters.map(({ id }) => {
+        const chapter = chapters.find(item => item.chapter === id);
+        const defaultCopy = chapterDefaults[id];
+        return (
+          <section id={id} key={id} className={id === "ytor" ? `${styles.storyChapter} ${styles.darkChapter}` : styles.storyChapter}>
+            <div className={`${styles.container}${chapter?.image_url ? ` ${styles.storyWithImage}` : ""}`}>
+              <div>
+                <h2>{chapter?.heading ?? defaultCopy.heading}</h2>
+                <p>{chapter?.body ?? defaultCopy.body}</p>
+                {id === "ytor" && <Link href={localizedPath(lang, "/use-cases")}>{sv ? "Se användningsområden" : "See applications"}</Link>}
+                {id === "byta" && <Link href={localizedPath(lang, "/blade-guide")}>{sv ? "Öppna bladguiden" : "Open the blade guide"}</Link>}
+              </div>
+              {chapter?.image_url && (
+                <div className={styles.storyImage}>
+                  <Image src={chapter.image_url} alt={chapter.image_alt ?? ""} unoptimized fill sizes="(max-width: 720px) 100vw, 45vw" />
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      })}
       {specifications.length > 0 && (
         <section id="data" className={styles.storyChapter}>
           <div className={styles.container}>

@@ -8,6 +8,8 @@ import { formatCurrency } from "@/lib/stripe/config";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { addPackage, deleteDiscount, saveCatalogPrice, saveDiscount, saveProduct, saveProductBrandSelection, savePublicPrice, saveStock } from "./actions";
 
+import { ProductChapterEditor } from "./product-chapter-editor";
+
 const control = "mt-1 block w-full rounded-lg border border-[#D5C9BE] bg-white px-3 py-2";
 const button = "self-end rounded-full brand-button px-4 py-2 font-semibold";
 const panel = "space-y-4 rounded-2xl border border-[#ECE4DB] bg-white p-5 sm:p-6";
@@ -17,6 +19,7 @@ const messages: Record<string, string> = {
   saved: "Ändringarna är sparade.",
   brand_saved: "Produktens varumärke är sparat.",
   brand: "Välj ett varumärke i listan.",
+  chapter_input: "Välj ett giltigt produktavsnitt.",
   input: "Kontrollera uppgifterna. En generell mängdrabatt kräver ett minsta antal på två.",
   price: "Kampanjpriset måste vara större än noll och lägre än ordinarie pris.",
   stock_input: "Ange lagersaldot som ett heltal från noll, eller lämna fältet tomt för att stänga av lagerstyrningen.",
@@ -47,7 +50,7 @@ function ProductForm({ lang, product }: { lang: string; product?: ShopProduct })
 
 export default async function PricingPage({ params: routeParams, searchParams: routeSearchParams }: {
   params: Promise<{ lang: "sv" | "en" }>;
-  searchParams: Promise<{ product?: string; state?: string; rule?: string }>;
+  searchParams: Promise<{ product?: string; state?: string; rule?: string; contentLang?: string; chapter?: string }>;
 }) {
   const { lang } = await routeParams;
   const searchParams = await routeSearchParams;
@@ -77,7 +80,7 @@ export default async function PricingPage({ params: routeParams, searchParams: r
     <section className="min-h-screen bg-[#FBF8F4] px-5 py-10 text-[#1F1B17]">
       <div className="mx-auto max-w-[1096px] space-y-6">
         <h1 className="text-4xl font-extrabold">Produkter &amp; priser</h1>
-        {searchParams.state && !["brand", "brand_saved"].includes(searchParams.state) && messages[searchParams.state] &&
+        {searchParams.state && !searchParams.chapter && !["brand", "brand_saved"].includes(searchParams.state) && messages[searchParams.state] &&
           <p role="status" className="rounded-xl bg-[#FDEBDD] p-4">{messages[searchParams.state]}</p>}
 
         {sorted.length > 0 && <section className={panel}>
@@ -127,6 +130,8 @@ export default async function PricingPage({ params: routeParams, searchParams: r
             {shopProduct.active && <Link className="underline" href={localizedPath(lang, `/products/${shopProduct.id}`)}>Visa produktsidan</Link>}
           </div>
           <ProductForm key={shopProduct.id} lang={lang} product={shopProduct} />
+          <ProductChapterEditor lang={lang} contentLang={searchParams.contentLang === "en" ? "en" : "sv"}
+            product={shopProduct} openChapter={searchParams.chapter} state={searchParams.chapter ? searchParams.state : undefined} />
           <div className="space-y-3 border-t pt-4">
             <h3 className="text-lg font-bold">Varumärke på produktsidan</h3>
             <form key={shopProduct.id} action={saveProductBrandSelection.bind(null, lang, shopProduct.id)}

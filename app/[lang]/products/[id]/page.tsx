@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { readProductBrand } from "@/lib/product-brands";
+import { readProductChapters } from "@/lib/read-product-chapters";
 import { ProductDetails } from "@/components/products/product-details";
 import { StructuredData } from "@/components/structured-data";
 import { getProduct, getProductPackages, getProducts } from "@/lib/stripe/products";
@@ -30,11 +31,12 @@ export default async function ProductPage({
   const product = await getProduct(id);
   if (!product) notFound();
 
-  const [allProducts, metadata, packages, brand] = await Promise.all([
+  const [allProducts, metadata, packages, brand, chapters] = await Promise.all([
     getProducts(),
     getProductMetadata(id, lang),
     getProductPackages(product),
     product.brandId ? readProductBrand(product.brandId) : null,
+    readProductChapters(id, lang),
   ]);
   const series = product.metadata.series;
   const related = allProducts.filter((other) =>
@@ -57,7 +59,7 @@ export default async function ProductPage({
           availability: product.stockAvailable === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
         },
       }} />}
-      <ProductDetails key={id} brand={brand} product={product} packages={packages} metadata={metadata} related={related} lang={lang} />
+      <ProductDetails key={id} brand={brand} chapters={chapters} product={product} packages={packages} metadata={metadata} related={related} lang={lang} />
     </div>
   );
 }

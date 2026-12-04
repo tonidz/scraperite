@@ -328,6 +328,28 @@
   margin-top: 18px;
 }
 
+.storyWithImage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(24px, 5vw, 64px);
+}
+
+.storyImage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+}
+
+.storyImage img {
+  object-fit: contain;
+}
+
+@media (max-width: 720px) {
+  .storyWithImage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .darkChapter,
 .storyChapter.darkChapter {
   background: var(--ink);
