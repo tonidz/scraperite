@@ -6,7 +6,6 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 export const DEFAULT_HERO_IMAGE = "/scraperite-hero.webp";
 export const DEFAULT_LOGO = "/scraperite-logo.svg";
 export const DEFAULT_DARK_LOGO = "/scraperite-logo-dark.svg";
-export const MAX_FEATURED_PRODUCTS = 4;
 
 export type SiteSettings = {
   logo_url: string | null;

@@ -1,11 +1,12 @@
 "use server";
 
 import { localizedPath } from "@/i18n/paths";
+import { MAX_FEATURED_PRODUCTS, retailProducts } from "@/lib/catalog";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import type { ValidLocale } from "@/i18n/config";
 import { getStaffUser } from "@/lib/resellers";
-import { homeCopyLimits, MAX_FEATURED_PRODUCTS, seoLimits } from "@/lib/site-settings";
+import { homeCopyLimits, seoLimits } from "@/lib/site-settings";
 import { isStaticSeoPath } from "@/lib/storefront-seo";
 import { saveStorefrontImage } from "@/lib/storefront-media";
 import { getProducts } from "@/lib/stripe/products";
@@ -63,21 +64,28 @@ export async function saveHomeCopy(lang: string, editingLanguage: ValidLocale, f
 export async function saveFeaturedProducts(lang: string, form: FormData) {
   const client = await staffClient();
   const returnUrl = settingsUrl(lang, "home", { language: locale(value(form, "language")) });
-  const count = value(form, "featured_count");
-  const slots = Array.from({ length: MAX_FEATURED_PRODUCTS }, (_, index) => value(form, `featured_${index + 1}`));
-  const ids = slots.filter(Boolean);
-  if (!/^\d$/.test(count) || Number(count) > MAX_FEATURED_PRODUCTS || new Set(ids).size !== ids.length) {
+  const requestedCount = value(form, "featured_count");
+  const count = Number(requestedCount);
+  if (!/^\d$/.test(requestedCount) || count > MAX_FEATURED_PRODUCTS) {
     redirect(`${returnUrl}&state=products`);
   }
 
-  const active = new Set((await getProducts()).filter((product) => product.defaultPrice).map((product) => product.id));
-  if (ids.some((id) => !active.has(id))) redirect(`${returnUrl}&state=products`);
+  const slots = Array.from({ length: MAX_FEATURED_PRODUCTS }, (_, index) => value(form, `featured_${index + 1}`));
+  const visibleIds = slots.slice(0, count).filter(Boolean);
+  const availableIds = new Set(retailProducts(await getProducts()).map(({ id }) => id));
+  if (new Set(visibleIds).size !== visibleIds.length || visibleIds.some((id) => !availableIds.has(id))) {
+    redirect(`${returnUrl}&state=products`);
+  }
 
   const { error } = await client.from("storefront_site_settings")
-    .update({ featured_count: Number(count), featured_product_ids: slots }).eq("id", true);
+    .update({
+      featured_count: count,
+      featured_product_ids: slots.map((id) => availableIds.has(id) ? id : ""),
+    }).eq("id", true).select("id").single();
   if (error) redirect(`${returnUrl}&state=error`);
-  revalidatePath("/sv");
-  revalidatePath("/en");
+
+  revalidatePath("/");
+  revalidatePath("/[lang]", "page");
   redirect(`${returnUrl}&state=saved`);
 }
 
