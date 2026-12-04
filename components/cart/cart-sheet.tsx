@@ -9,6 +9,7 @@ import { useCart } from "@/components/cart/cart-provider";
 import { FREE_SHIPPING_THRESHOLD, formatCurrency, SHIPPING_OPTIONS } from "@/lib/stripe/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { bricolage } from "@/lib/fonts";
+import { StorefrontBagIcon } from "@/components/navbar/storefront-icons";
 import type { Dictionary, ValidLocale } from "@/i18n/config";
 import { CartItem } from "./cart-item";
 import { CartSummary } from "./cart-summary";
@@ -38,8 +39,13 @@ export default function CartSheet() {
       <SheetContent aria-describedby={undefined} showCloseButton={false}
         className={`${bricolage.variable} z-[70] flex h-[100dvh] w-full max-w-[460px] flex-col gap-0 bg-white p-0 text-[#1F1B17] sm:max-w-[460px]`}>
         <SheetHeader className="flex shrink-0 flex-row items-center justify-between space-y-0 border-b border-[#ECE4DB] px-4 py-4 text-left sm:px-6 sm:py-[22px]">
-          <SheetTitle className="font-[family-name:var(--font-bricolage)] text-[28px] font-extrabold">
-            {dict?.cart.title ?? (swedish ? "Varukorg" : "Cart")} <span className="text-xl text-[#5E554D]">({count})</span>
+          <SheetTitle className="flex items-center gap-3 font-[family-name:var(--font-bricolage)] text-[28px] font-extrabold tracking-tight">
+            {dict?.cart.title ?? (swedish ? "Varukorg" : "Cart")}
+            <span className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[#1F1B17] pl-2.5 pr-3 text-white" aria-hidden="true">
+              <StorefrontBagIcon className="size-5 shrink-0" />
+              <span className="rounded-full bg-[var(--button-orange)] px-2 py-px font-sans text-[13px] font-bold leading-4 tracking-normal">{count}</span>
+            </span>
+            <span className="sr-only">{count} {swedish ? (count === 1 ? "vara" : "varor") : (count === 1 ? "item" : "items")}</span>
           </SheetTitle>
           <SheetClose aria-label={swedish ? "Stäng varukorgen" : "Close cart"}
             className="grid size-12 shrink-0 place-items-center rounded-full border border-[#ECE4DB] bg-white hover:bg-[#FBF8F4]">

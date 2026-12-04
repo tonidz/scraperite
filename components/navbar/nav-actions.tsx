@@ -75,7 +75,7 @@ export function NavActions() {
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0, opacity: 0 }}
-              className="absolute -top-1 -right-1 bg-[#F26B1D] text-[#1F1B17] text-xs font-bold rounded-full min-w-[20px] h-5 flex items-center justify-center px-1"
+              className="absolute -top-1 -right-1 bg-[var(--button-orange)] text-white text-xs font-bold rounded-full min-w-[20px] h-5 flex items-center justify-center px-1"
             >
               <motion.span
                 key={totalItems}

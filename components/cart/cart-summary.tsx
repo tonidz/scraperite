@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { Lock } from "lucide-react";
 import Link from "next/link";
 import { useCart } from "@/components/cart/cart-provider";
 import { useCheckout } from "@/hooks/use-checkout";
@@ -29,15 +29,17 @@ export function CartSummary({ dict, swedish, subtotal }: CartSummaryProps) {
         <span>{swedish ? "Inkl. moms." : "Includes VAT."}</span>
         {cart.items.length > 0 && <span>{swedish ? "Frakt" : "Shipping"} {formatCurrency(shipping / 100)}</span>}
       </p>
-      <button type="button" className="flex min-h-[3.75rem] items-center justify-center gap-2.5 rounded-full brand-button px-5 text-lg font-bold disabled:opacity-50"
-        onClick={checkout} disabled={cart.items.length === 0 || isLoading}>
-        {isLoading ? (swedish ? "Öppnar kassan…" : "Opening checkout…") : dict.checkout}
-        <ArrowRight size={20} aria-hidden="true" />
-      </button>
-      <button type="button" className="min-h-[3.25rem] rounded-full border border-[#1F1B17] bg-white px-5 font-semibold hover:bg-[#FBF8F4]"
-        onClick={() => cart.setCartOpen(false)}>
-        {swedish ? "Fortsätt handla" : "Continue shopping"}
-      </button>
+      <div className="flex gap-[3px]">
+        <button type="button" className="min-h-[60px] flex-1 rounded-l-full rounded-r-md bg-[#1F1B17] px-3 font-semibold text-white hover:bg-[#39312A]"
+          onClick={() => cart.setCartOpen(false)}>
+          {swedish ? "Stäng" : "Close"}
+        </button>
+        <button type="button" className="brand-button flex min-h-[60px] min-w-0 flex-[2.2] items-center justify-center gap-2.5 rounded-l-md rounded-r-full px-3 font-bold disabled:opacity-50 sm:text-lg"
+          onClick={checkout} disabled={cart.items.length === 0 || isLoading}>
+          <Lock size={18} className="shrink-0" aria-hidden="true" />
+          {isLoading ? (swedish ? "Öppnar kassan…" : "Opening checkout…") : dict.checkout}
+        </button>
+      </div>
       <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-[#5E554D]">
         <span>{swedish ? "Säker betalning via Stripe" : "Secure payment via Stripe"}</span>
         <Link href={localizedPath(lang, "/purchase-terms")} onClick={() => cart.setCartOpen(false)}
