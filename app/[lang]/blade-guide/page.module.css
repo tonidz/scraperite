@@ -234,7 +234,10 @@
 
 .bladeRange strong { color: var(--ink); }
 
-.tableFrame { overflow-x: auto; }
+.tableFrame {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
 
 .table {
   width: 100%;
