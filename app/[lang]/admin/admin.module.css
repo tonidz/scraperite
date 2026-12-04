@@ -4,6 +4,14 @@
   display: none;
 }
 
+:global(html):has(.shell) {
+  overscroll-behavior-y: none;
+}
+
+:global([data-storefront]):has(.shell) {
+  min-height: 100dvh;
+}
+
 .shell {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
