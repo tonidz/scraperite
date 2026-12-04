@@ -1,12 +1,20 @@
 import nodemailer from "nodemailer";
 import { EmailData } from "@/types/email";
 
+function isAllowedRecipient(address: string) {
+  const allowed = process.env.SCRAPERITE_EMAIL_ALLOWED_RECIPIENT?.trim().toLowerCase();
+  return !allowed || address.trim().toLowerCase() === allowed;
+}
+
 /**
  * Email service that provides multiple methods for sending emails
  * with fallback options if the primary method fails
  */
 export class EmailService {
   static async sendTransactionalEmail(email: EmailData, idempotencyKey?: string) {
+    if (!isAllowedRecipient(email.to)) {
+      return { success: false, error: "Recipient is disabled in this environment" };
+    }
     if (process.env.SCRAPERITE_LOCAL_SMTP === "true") {
       return EmailService.sendToLocalInbox(email);
     }
@@ -55,6 +63,9 @@ export class EmailService {
     method?: string;
     error?: string;
   }> {
+    if (!isAllowedRecipient(emailData.to)) {
+      return { success: false, error: "Recipient is disabled in this environment" };
+    }
     if (process.env.SCRAPERITE_LOCAL_SMTP === "true") {
       return EmailService.sendToLocalInbox(emailData);
     }
