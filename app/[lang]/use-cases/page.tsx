@@ -64,7 +64,10 @@ export default async function UseCasesPage({
               <article key={item.id} className={styles.card}>
                 <div className={styles.cardTop}>
                   <span className={styles.icon}><Icon size={26} aria-hidden="true" /></span>
-                  <span className={styles.tag}>{getUseCaseLabel(item.category, lang)}</span>
+                  <div className={styles.cardLabels}>
+                    <span className={styles.tag}>{getUseCaseLabel(item.category, lang)}</span>
+                    <Link href={localizedPath(lang, "/demo")} className={styles.demoBadge}>Demo</Link>
+                  </div>
                 </div>
                 <h2>{item.title}</h2>
                 <p>{item.description}</p>

@@ -141,6 +141,30 @@
   justify-content: space-between;
 }
 
+.cardLabels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+
+.demoBadge {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.demoBadge:hover {
+  background: #39312a;
+}
+
 .tag {
   padding: 4px 10px;
   border: 1px solid var(--line);
