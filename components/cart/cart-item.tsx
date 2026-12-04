@@ -18,7 +18,7 @@ const colors = [
   { pattern: /\b(?:mix|mixed)\b/i, sv: "Mix", en: "Mix", swatch: "linear-gradient(90deg, #F26B1D 33%, #E6B122 33% 66%, #326C9D 66%)" },
   { pattern: /\borange\b/i, sv: "Orange", en: "Orange", swatch: "#F26B1D" },
   { pattern: /\b(?:gul|yellow)\b/i, sv: "Gul", en: "Yellow", swatch: "#E6B122" },
-  { pattern: /(?:^|[^\p{L}])(?:blå|blue)(?:[^\p{L}]|$)/iu, sv: "Blå", en: "Blue", swatch: "#326C9D" },
+  { pattern: /\b(?:blå|blue)(?![a-zåäö])/i, sv: "Blå", en: "Blue", swatch: "#326C9D" },
   { pattern: /\b(?:svart|black)\b/i, sv: "Svart", en: "Black", swatch: "#25221F" },
 ];
 
