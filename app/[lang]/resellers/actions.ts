@@ -75,15 +75,32 @@ export async function reviewReseller(lang: "sv" | "en", id: string, form: FormDa
   if (!staff || !uuid.test(id)) return;
   const decision = form.get("decision");
   if (decision !== "approved" && decision !== "rejected") return;
+  const requestedLevel = form.get("price_level");
+  const level = requestedLevel === "A" || requestedLevel === "B" || requestedLevel === "C" ? requestedLevel : "standard";
   const { data, error } = await getSupabaseAdmin().rpc("review_reseller_application", {
     p_staff_id: staff.id,
     p_id: id,
     p_decision: decision,
-    p_level: decision === "approved" ? "standard" : null,
+    p_level: decision === "approved" ? level : null,
     p_invoice_enabled: form.get("invoice") === "on",
   });
   const path = localizedPath(lang, "/admin/resellers");
   if (error) redirect(`${path}?state=unavailable`);
   if (data === true) await deliverResellerNotifications(id);
   revalidatePath(path);
+}
+
+
+export async function addResellerApplication(lang: "sv" | "en", form: FormData) {
+  if (!await getStaffUser()) return;
+  const path = localizedPath(lang, "/admin/resellers");
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const fields = ["company_name", "registration_number", "contact_name", "phone", "business_type", "shipping_address"];
+  const values = fields.map(field => [field, String(form.get(field) ?? "").trim()]);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
+      values.some(([, value]) => !value || value.length > 260)) redirect(`${path}?state=input`);
+  const { error } = await getSupabaseAdmin().from("reseller_applications").insert({ email, ...Object.fromEntries(values) });
+  if (error) redirect(`${path}?state=${error.code === "23505" ? "duplicate" : "unavailable"}`);
+  revalidatePath(path);
+  redirect(path);
 }
