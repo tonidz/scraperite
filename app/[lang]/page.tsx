@@ -1,9 +1,9 @@
 import { localizedPath } from "@/i18n/paths";
 import Image from "next/image";
 import Link from "next/link";
-import { Bug, Check, Droplet, Flame, Paintbrush, Sticker } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Bug, Check, Droplet, Flame, Paintbrush, Sticker } from "lucide-react";
 import { HomeHero, HomeTips } from "@/components/home/home-motion";
-import { HomeProductGrid, ProductFan } from "@/components/home/home-products";
+import { HomeProductGrid, MobileFeaturedProduct, ProductFan } from "@/components/home/home-products";
 import styles from "@/components/home/home.module.css";
 import { locales, type ValidLocale } from "@/i18n/config";
 import { bricolage } from "@/lib/fonts";
@@ -28,6 +28,13 @@ const tips = [
   { icon: Flame, sv: "Fastbränt", en: "Burnt-on residue" },
 ];
 
+const uses = [
+  { topic: "bil", image: "/scraperite-hero.webp", sv: ["Bil & båt", "Insekter, kåda och dekaler."], en: ["Cars & boats", "Insects, tree sap and decals."] },
+  { topic: "hem", image: "/sticker-removal.png", sv: ["Fönster & glas", "Färg, etiketter och kitt efter renoveringen."], en: ["Windows & glass", "Paint, labels and putty after renovation."] },
+  { topic: "hem", image: "/Pan_cleaning_home_page.jpg", sv: ["Kök & hushåll", "Fastbränt, intorkat och tvålavlagringar på kakel."], en: ["Kitchen & home", "Burnt-on food, dried residue and soap deposits on tiles."] },
+  { topic: "industri", image: "/letter_removal.webp", sv: ["Industri & elektronik", "Plastblad för ytor där metallverktyg inte får användas."], en: ["Industry & electronics", "Plastic blades for surfaces where metal tools are unsuitable."] },
+] as const;
+
 export default async function HomePage({ params: routeParams }: { params: Promise<{ lang: ValidLocale }> }) {
   const { lang } = await routeParams;
   const sv = lang === "sv";
@@ -46,7 +53,9 @@ export default async function HomePage({ params: routeParams }: { params: Promis
         logo: new URL(settings.logo_url ?? DEFAULT_LOGO, canonicalOrigin).href,
       }} />
       <HomeHero>
-        <Image src={settings.hero_image_url ?? DEFAULT_HERO_IMAGE} alt="" fill priority unoptimized sizes="100vw" className={styles.heroPhoto} />
+        <div className={styles.heroBackdrop}>
+          <Image src={settings.hero_image_url ?? DEFAULT_HERO_IMAGE} alt="" fill priority unoptimized sizes="100vw" className={styles.heroPhoto} />
+        </div>
         <div className={`${styles.content} ${styles.heroContent}`}>
           <div className={styles.glass}>
             <div className={styles.heroCopy}>
@@ -54,8 +63,10 @@ export default async function HomePage({ params: routeParams }: { params: Promis
               <h1>{copy.heading}{copy.heading_accent && <> <span>{copy.heading_accent}</span></>}</h1>
               {copy.description && <p>{copy.description}</p>}
               <div className={styles.heroActions}>
-                <Link className={styles.primary} href={shopHref}>{copy.shop_button}</Link>
-                <Link className={styles.outline} href={resellerApplicationHref}>{copy.reseller_button}</Link>
+                <Link className={`${styles.primary} ${styles.desktopOnly}`} href={shopHref}>{copy.shop_button}</Link>
+                <Link className={`${styles.primary} ${styles.mobileOnly}`} href={localizedPath(lang, "/collections")}>{copy.shop_button}</Link>
+                <Link className={`${styles.outline} ${styles.desktopOnly}`} href={resellerApplicationHref}>{copy.reseller_button}</Link>
+                <Link className={`${styles.outline} ${styles.mobileOnly}`} href={localizedPath(lang, "/resellers")}>{copy.reseller_button}</Link>
               </div>
               <ul className={styles.assurances}>
                 <li><Check aria-hidden="true" size={18} /> {sv ? "Kortbetalning via Stripe" : "Card payments with Stripe"}</li>
@@ -65,13 +76,16 @@ export default async function HomePage({ params: routeParams }: { params: Promis
               </ul>
             </div>
           </div>
-          {featured.length > 0 && <ProductFan key={featured.map(({ id }) => id).join(",")} products={featured} lang={lang} />}
+          {featured.length > 0 && <>
+            <ProductFan key={featured.map(({ id }) => id).join(",")} products={featured} lang={lang} />
+            <MobileFeaturedProduct product={featured[0]} lang={lang} />
+          </>}
         </div>
       </HomeHero>
 
       <HomeTips>
         <div className={`${styles.content} ${styles.tips}`}>
-          <h2>{sv ? "Tips för användning" : "What you can remove"}</h2>
+          <h2>{sv ? "Tips för användning" : "What you can remove"} <ArrowDownRight className={styles.mobileOnly} size={19} aria-hidden="true" /></h2>
           <ul>
             {tips.map(({ icon: Icon, ...label }) => (
               <li key={label.en}><span><Icon size={18} aria-hidden="true" /></span>{label[lang]}</li>
@@ -86,34 +100,34 @@ export default async function HomePage({ params: routeParams }: { params: Promis
             <h2>{sv ? "Var skrapar du idag?" : "Where will you scrape today?"}</h2>
             <p>{sv ? "Hitta rätt blad för ytan du arbetar med." : "Find the right blade for the surface you’re working on."}</p>
           </div>
-          <Link href={localizedPath(lang, "/use-cases")}>{sv ? "Se alla användningsområden" : "See all uses"}</Link>
+          <Link className={styles.desktopOnly} href={localizedPath(lang, "/use-cases")}>{sv ? "Se alla användningsområden" : "See all uses"}</Link>
         </div>
         <div className={styles.useGrid}>
-          <article>
-            <h3>{sv ? "Bil & båt" : "Cars & boats"}</h3>
-            <p>{sv ? "Insekter, kåda och dekaler." : "Insects, tree sap and decals."}</p>
-          </article>
-          <article>
-            <h3>{sv ? "Fönster & glas" : "Windows & glass"}</h3>
-            <p>{sv ? "Färg, etiketter och kitt efter renoveringen." : "Paint, labels and putty after renovation."}</p>
-          </article>
-          <article>
-            <h3>{sv ? "Kök & hushåll" : "Kitchen & home"}</h3>
-            <p>{sv ? "Fastbränt, intorkat och tvålavlagringar på kakel." : "Burnt-on food, dried residue and soap deposits on tiles."}</p>
-          </article>
-          <article>
-            <h3>{sv ? "Industri & elektronik" : "Industry & electronics"}</h3>
-            <p>{sv ? "Plastblad för ytor där metallverktyg inte får användas." : "Plastic blades for surfaces where metal tools are unsuitable."}</p>
-          </article>
+          {uses.map(use => (
+            <article key={use.image}>
+              <Link className={styles.useImage} href={localizedPath(lang, `/use-cases?topic=${use.topic}#omraden`)} aria-label={use[lang][0]}>
+                <span><Image src={use.image} alt="" fill sizes="(max-width: 720px) 50vw, 1px" /></span>
+                <strong>{use[lang][0]}</strong>
+              </Link>
+              <h3 className={styles.desktopOnly}>{use[lang][0]}</h3>
+              <p>{use[lang][1]}</p>
+            </article>
+          ))}
         </div>
+        <Link className={`${styles.mobileOnly} ${styles.mobileSectionLink}`} href={localizedPath(lang, "/use-cases")}>
+          {sv ? "Alla användningsområden" : "See all uses"} <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </section>
 
       <section id="produkter" className={`${styles.content} ${styles.products}`}>
         <div className={styles.sectionHeading}>
           <h2>{sv ? "Handla ScrapeRite" : "Shop ScrapeRite"}</h2>
-          <Link href={localizedPath(lang, "/collections")}>{sv ? "Se hela sortimentet" : "See all products"}</Link>
+          <Link href={localizedPath(lang, "/collections")}>
+            <span className={styles.desktopOnly}>{sv ? "Se hela sortimentet" : "See all products"}</span>
+            <span className={styles.mobileOnly}>{sv ? "Alla" : "View all"} <ArrowRight size={16} aria-hidden="true" /></span>
+          </Link>
         </div>
-        {products.length ? <HomeProductGrid products={products} lang={lang} /> :
+        {products.length ? <HomeProductGrid products={products} lang={lang} mobileCarousel /> :
           <p>{sv ? "Sortimentet visas här när produkter finns tillgängliga." : "Available products will appear here."}</p>}
       </section>
 
@@ -141,6 +155,7 @@ export default async function HomePage({ params: routeParams }: { params: Promis
       <section className={`${styles.content} ${styles.reseller}`}>
         <div className={styles.resellerPanel}>
           <div>
+            <p className={styles.resellerKicker}>{sv ? "För återförsäljare" : "For resellers"}</p>
             <h2>{sv ? "Sälj ScrapeRite i din butik." : "Sell ScrapeRite in your store."}</h2>
             <p>{sv ? "Ansök om återförsäljarkonto med dina företagsuppgifter." :
               "Apply for a reseller account using your company details."}</p>

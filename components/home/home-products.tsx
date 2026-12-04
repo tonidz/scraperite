@@ -3,6 +3,7 @@
 import { localizedPath } from "@/i18n/paths";
 import Image from "next/image";
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { useRef, useState, type CSSProperties } from "react";
 import { useCart } from "@/components/cart/cart-provider";
 import type { ValidLocale } from "@/i18n/config";
@@ -22,11 +23,14 @@ function price(product: CatalogProduct, lang: ValidLocale) {
   }).format(product.defaultPrice.unitAmount / 100);
 }
 
-function AddProduct({ product, label, lang }: { product: CatalogProduct; label: string; lang: ValidLocale }) {
+function AddProduct({ product, label, lang, compact }: {
+  product: CatalogProduct; label: string; lang: ValidLocale; compact?: "always" | "mobile";
+}) {
   const cart = useCart();
   if (product.stockAvailable === 0) return <span>{lang === "sv" ? "Slut i lager" : "Out of stock"}</span>;
   return (
-    <button type="button" className={styles.primary} onClick={() => {
+    <button type="button" className={styles.primary} data-compact={compact}
+      aria-label={compact ? `${label} – ${product.name}` : undefined} onClick={() => {
       cart.addItem({
         id: product.id,
         name: product.name,
@@ -39,7 +43,8 @@ function AddProduct({ product, label, lang }: { product: CatalogProduct; label: 
       });
       cart.setCartOpen(true);
     }}>
-      {label}
+      {compact !== "always" && <span className={compact === "mobile" ? styles.buyLabel : undefined}>{label}</span>}
+      {compact && <Plus size={20} aria-hidden="true" className={compact === "mobile" ? styles.mobilePlus : undefined} />}
     </button>
   );
 }
@@ -116,27 +121,47 @@ export function ProductFan({ products, lang }: { products: CatalogProduct[]; lan
   );
 }
 
-export function HomeProductGrid({ products, lang, featured }: {
+export function MobileFeaturedProduct({ product, lang }: { product: CatalogProduct; lang: ValidLocale }) {
+  const href = localizedPath(lang, `/products/${product.id}`);
+  const sv = lang === "sv";
+
+  return (
+    <article className={styles.mobileFeatured}>
+      <Link href={href} className={styles.mobileFeaturedLink}>
+        <span className={styles.mobileFeaturedPhoto}><ProductPhoto product={product} sizes="76px" /></span>
+        <span className={styles.mobileFeaturedCopy}>
+          <span>{sv ? "Utvald" : "Featured"}</span>
+          <strong>{product.name}</strong>
+          <b>{price(product, lang)}</b>
+        </span>
+      </Link>
+      <AddProduct product={product} lang={lang} label={sv ? "Lägg i varukorgen" : "Add to cart"} compact="always" />
+    </article>
+  );
+}
+
+export function HomeProductGrid({ products, lang, featured, mobileCarousel }: {
   products: CatalogProduct[];
   lang: ValidLocale;
   featured?: boolean;
+  mobileCarousel?: boolean;
 }) {
   return (
-    <div className={styles.productGrid}>
+    <div className={mobileCarousel ? `${styles.productGrid} ${styles.mobileCarousel}` : styles.productGrid}>
       {products.map((product, index) => {
         const href = localizedPath(lang, `/products/${product.id}`);
         return (
           <article className={styles.gridCard} key={product.id} data-featured={featured && index === 0 ? "true" : undefined}
             style={{ "--card-backdrop": swatches[index % swatches.length][1] } as CSSProperties}>
             <Link href={href} className={styles.productPicture} tabIndex={-1} aria-hidden="true">
-              <ProductPhoto product={product} sizes="(max-width: 720px) 46vw, (max-width: 1070px) 33vw, 250px" />
+              <ProductPhoto product={product} sizes={mobileCarousel ? "(max-width: 720px) 180px, 250px" : "(max-width: 720px) 46vw, (max-width: 1070px) 33vw, 250px"} />
               {featured && index === 0 && <span className={styles.featuredBadge}>{lang === "sv" ? "Utvald" : "Featured"}</span>}
             </Link>
             <h3><Link href={href}>{product.name}</Link></h3>
             {product.description && <p className={styles.productDescription}>{product.description}</p>}
             <div className={styles.gridPurchase}>
               <strong>{price(product, lang)}</strong>
-              <AddProduct product={product} lang={lang} label={lang === "sv" ? "Köp" : "Buy"} />
+              <AddProduct product={product} lang={lang} label={lang === "sv" ? "Köp" : "Buy"} compact={mobileCarousel ? "mobile" : undefined} />
             </div>
           </article>
         );
