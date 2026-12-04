@@ -36,12 +36,12 @@
 
 .primary {
   min-height: 52px;
-  background: var(--accent);
-  color: var(--ink);
+  background: var(--button-orange);
+  color: white;
 }
 
 .primary:hover {
-  background: #e85d13;
+  background: var(--button-orange-hover);
 }
 
 .outline {

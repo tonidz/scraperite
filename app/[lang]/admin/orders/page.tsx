@@ -133,7 +133,7 @@ export default async function BackOfficeOrders({ params, searchParams }: {
             <label>Spårningsnummer<input name="tracking_number" maxLength={100} required defaultValue={tracking.tracking_number} className="mt-1 w-full rounded-lg border p-2" /></label>
             <label>Spårningslänk<input name="tracking_url" type="url" defaultValue={tracking.tracking_url} className="mt-1 w-full rounded-lg border p-2" /></label>
             <label>Fraktbolag<input name="carrier" maxLength={100} defaultValue={tracking.carrier} className="mt-1 w-full rounded-lg border p-2" /></label>
-            <button type="submit" className="rounded-full bg-[#F26B1D] px-5 py-3 font-bold">{shipping.status === "shipped" ? "Försök skicka fraktmejlet igen" : "Markera som skickad"}</button>
+            <button type="submit" className="rounded-full brand-button px-5 py-3 font-bold">{shipping.status === "shipped" ? "Försök skicka fraktmejlet igen" : "Markera som skickad"}</button>
           </form>
         )}
         <div className="border-t pt-3" data-order-no-print><h3 className="font-bold">Händelselogg</h3>

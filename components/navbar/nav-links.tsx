@@ -77,7 +77,7 @@ export function NavLinks() {
               <label htmlFor="menu-product-search" className="font-bold">{sv ? "Sök i sortimentet" : "Search the catalog"}</label>
               <input id="menu-product-search" name="q" maxLength={100} type="search" className="min-w-0 rounded-full border border-[#D9CFC4] bg-white px-4 py-2"
                 placeholder={sv ? "Produkt eller artikelnummer" : "Product or article number"} />
-              <button type="submit" className="flex w-fit items-center gap-2 rounded-full bg-[#F26B1D] px-4 py-2 font-semibold">
+              <button type="submit" className="flex w-fit items-center gap-2 rounded-full brand-button px-4 py-2 font-semibold">
                 <Search size={16} aria-hidden="true" />{sv ? "Sök" : "Search"}
               </button>
             </form>

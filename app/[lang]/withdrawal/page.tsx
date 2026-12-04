@@ -56,7 +56,7 @@ export default async function WithdrawalPage({ params: routeParams, searchParams
         <label>{sv ? "E-postadress, om du vill få beviset via e-post" : "Email address, if you want proof by email"}
           <input name="email" type="email" autoComplete="email" maxLength={254} className={fields} />
         </label>
-        <button className="justify-self-start rounded-full bg-[#F26B1D] px-5 py-3 font-semibold" type="submit">
+        <button className="justify-self-start rounded-full brand-button px-5 py-3 font-semibold" type="submit">
           {sv ? "Bekräfta att du ångrar köpet" : "Confirm withdrawal from your purchase"}
         </button>
       </form>}

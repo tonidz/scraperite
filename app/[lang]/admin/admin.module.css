@@ -39,7 +39,7 @@
 
 .nav a { color: #d9cfc4; font-size: 15px; font-weight: 600; }
 .nav a:hover { background: #39312a; color: white; }
-.nav a[aria-current="page"] { background: #f26b1d; color: #1f1b17; }
+.nav a[aria-current="page"] { background: var(--button-orange); color: white; }
 
 .identity { margin-top: auto; background: #2a2520; font-size: 13px; }
 .identity span:first-child { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: #f26b1d; color: #1f1b17; font-weight: 700; }

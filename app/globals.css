@@ -47,6 +47,8 @@ body {
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
+    --button-orange: #b0470d;
+    --button-orange-hover: #983a09;
   }
 
   html,
@@ -58,4 +60,15 @@ body {
 
 [data-storefront]:has([data-order-portal]) > header {
   display: none;
+}
+
+@layer components {
+  .brand-button {
+    background-color: var(--button-orange);
+    color: white;
+  }
+
+  .brand-button:hover {
+    background-color: var(--button-orange-hover);
+  }
 }

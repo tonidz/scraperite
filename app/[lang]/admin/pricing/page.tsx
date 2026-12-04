@@ -9,7 +9,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { addPackage, deleteDiscount, saveCatalogPrice, saveDiscount, saveProduct, saveProductBrandSelection, savePublicPrice, saveStock } from "./actions";
 
 const control = "mt-1 block w-full rounded-lg border border-[#D5C9BE] bg-white px-3 py-2";
-const button = "self-end rounded-full bg-[#F26B1D] px-4 py-2 font-semibold text-[#1F1B17]";
+const button = "self-end rounded-full brand-button px-4 py-2 font-semibold";
 const panel = "space-y-4 rounded-2xl border border-[#ECE4DB] bg-white p-5 sm:p-6";
 const moneyInput = (amount: number) => String(amount / 100).replace(".", ",");
 

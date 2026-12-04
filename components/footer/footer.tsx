@@ -3,7 +3,7 @@ import { localePrefix, localizedPath } from "@/i18n/paths";
 import { BrandLogo } from "@/components/brand-logo";
 import { Instagram, Youtube } from "lucide-react";
 import { bricolage } from "@/lib/fonts";
-import { company } from "@/lib/company";
+import { company, socialLinks } from "@/lib/company";
 import type { ValidLocale } from "@/i18n/config";
 import { FooterCookieButton } from "./footer-cookie-button";
 
@@ -78,8 +78,8 @@ export function Footer({ dict, lang }: FooterProps) {
         <div className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-[#4A423B] py-5 text-sm">
           <span>{sv ? "Säker kortbetalning via Stripe" : "Secure card payments with Stripe"}</span>
           <div className="flex items-center gap-4">
-            <a href="https://www.instagram.com/scraperite_sverige/" aria-label="ScrapeRite på Instagram" className={linkStyle}><Instagram aria-hidden="true" size={20} /></a>
-            <a href="https://www.youtube.com/channel/UCojkkCaS0Sg0_6MeXafGIUA" aria-label="ScrapeRite på YouTube" className={linkStyle}><Youtube aria-hidden="true" size={22} /></a>
+            <a href={socialLinks.instagram} aria-label="ScrapeRite på Instagram" className={linkStyle}><Instagram aria-hidden="true" size={20} /></a>
+            <a href={socialLinks.youtube} aria-label="ScrapeRite på YouTube" className={linkStyle}><Youtube aria-hidden="true" size={22} /></a>
           </div>
         </div>
         <div className="flex flex-wrap justify-between gap-4 border-t border-[#4A423B] pt-5 text-sm text-[#DED5CD]">

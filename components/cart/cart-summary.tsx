@@ -29,7 +29,7 @@ export function CartSummary({ dict, swedish, subtotal }: CartSummaryProps) {
         <span>{swedish ? "Inkl. moms." : "Includes VAT."}</span>
         {cart.items.length > 0 && <span>{swedish ? "Frakt" : "Shipping"} {formatCurrency(shipping / 100)}</span>}
       </p>
-      <button type="button" className="flex min-h-[3.75rem] items-center justify-center gap-2.5 rounded-full bg-[#B0470D] px-5 text-lg font-bold text-white hover:bg-[#983A09] disabled:opacity-50"
+      <button type="button" className="flex min-h-[3.75rem] items-center justify-center gap-2.5 rounded-full brand-button px-5 text-lg font-bold disabled:opacity-50"
         onClick={checkout} disabled={cart.items.length === 0 || isLoading}>
         {isLoading ? (swedish ? "Öppnar kassan…" : "Opening checkout…") : dict.checkout}
         <ArrowRight size={20} aria-hidden="true" />

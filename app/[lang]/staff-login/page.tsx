@@ -28,12 +28,12 @@ export default async function StaffLogin({ params: routeParams, searchParams: ro
       <h1 className="text-3xl font-bold">{l("Logga in i backoffice", "Sign in to back office")}</h1>
       {feedback && <p role="status">{feedback}</p>}
       {confirm ? <form action={confirmStaffLink.bind(null, lang)}>
-        <button className="rounded-full bg-[#F26B1D] px-5 py-3 font-semibold">{l("Bekräfta inloggning", "Confirm sign-in")}</button>
+        <button className="rounded-full brand-button px-5 py-3 font-semibold">{l("Bekräfta inloggning", "Confirm sign-in")}</button>
       </form> : <form action={requestStaffLink.bind(null, lang)} className="space-y-4">
         <label className="block">{l("E-postadress", "Email address")}
           <input type="email" name="email" autoComplete="email" required maxLength={254} className="mt-1 block w-full rounded-lg border p-3" />
         </label>
-        <button className="rounded-full bg-[#F26B1D] px-5 py-3 font-semibold">{l("Skicka inloggningslänk", "Send sign-in link")}</button>
+        <button className="rounded-full brand-button px-5 py-3 font-semibold">{l("Skicka inloggningslänk", "Send sign-in link")}</button>
       </form>}
     </div>
   </section>;

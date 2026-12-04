@@ -10,3 +10,8 @@ export const company = {
 } as const;
 
 export const companyAddress = `${company.street}, ${company.city}`;
+
+export const socialLinks = {
+  instagram: "https://www.instagram.com/scraperite_sverige/",
+  youtube: "https://www.youtube.com/channel/UCojkkCaS0Sg0_6MeXafGIUA",
+} as const;

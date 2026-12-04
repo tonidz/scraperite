@@ -68,7 +68,7 @@ export default async function ResellerCatalog({ params: routeParams, searchParam
               <p>{sv
                 ? `Frakt från ${formatCurrency(RESELLER_MINIMUM_SHIPPING_AMOUNT / 100)}. Beloppet beror på försändelsens storlek och läggs på fakturan.`
                 : `Shipping from ${formatCurrency(RESELLER_MINIMUM_SHIPPING_AMOUNT / 100)}. The charge depends on shipment size and is added to the invoice.`}</p>
-              <button className="rounded-full bg-[#F26B1D] px-5 py-3 font-bold text-[#1F1B17] disabled:opacity-50" disabled={!prices.some((price) => stockForPrice(price) !== 0)}>{sv ? "Lägg order" : "Place order"}</button>
+              <button className="rounded-full brand-button px-5 py-3 font-bold disabled:opacity-50" disabled={!prices.some((price) => stockForPrice(price) !== 0)}>{sv ? "Lägg order" : "Place order"}</button>
             </> : <p>{sv ? "Ett betalningssätt behöver aktiveras för ert konto innan ni kan beställa." :
               "A payment method needs to be enabled for your account before you can order."}</p>}
           </aside>

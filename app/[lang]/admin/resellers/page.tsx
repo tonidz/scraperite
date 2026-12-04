@@ -62,7 +62,7 @@ export default async function ResellerReview({ params, searchParams }: {
           </select></label>
           <label><input name="invoice" type="checkbox" /> Tillåt fakturaorder</label>
           <div className={styles.controls}>
-            <button name="decision" value="approved" className="rounded-full bg-[#F26B1D] px-4 py-2 font-bold">Godkänn</button>
+            <button name="decision" value="approved" className="rounded-full brand-button px-4 py-2 font-bold">Godkänn</button>
             <button name="decision" value="rejected" className={styles.pill}>Avslå</button>
           </div>
         </form>

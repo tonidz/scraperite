@@ -6,6 +6,7 @@ import { bricolage } from "@/lib/fonts";
 import { getResellerSession } from "@/lib/resellers";
 import { staticPageMetadata } from "@/lib/storefront-seo";
 import { applyForReseller } from "./actions";
+import { ResellerHero } from "./reseller-hero";
 
 const businessTypes = [
   ["Järnhandel / bygg", "Hardware / construction"],
@@ -51,28 +52,26 @@ export default async function ResellerApplication({ params, searchParams }: {
 
   return (
     <section className={`${bricolage.variable} bg-[#FBF8F4] text-[#1F1B17]`}>
-      <header className="bg-[#F26B1D]">
-        <div className="mx-auto flex max-w-[1160px] flex-wrap items-end justify-between gap-8 px-5 py-14 sm:px-8 sm:py-24">
-          <div className="grid min-w-0 flex-[1_1_560px] gap-5">
-            <p className="text-sm font-bold uppercase tracking-widest">{sv ? "För butiker, verkstäder & grossister" : "For shops, workshops & wholesalers"}</p>
-            <h1 className="max-w-[16ch] text-balance text-[clamp(2.5rem,6vw,6rem)] font-extrabold leading-[.95] tracking-[-.035em] [font-family:var(--font-bricolage)]">
-              {sv ? "En liten produkt som säljer sig själv vid kassan." : "A small product that sells itself at the till."}
-            </h1>
-            <p className="max-w-[46ch] text-lg leading-relaxed sm:text-xl">{sv
-              ? "Bli återförsäljare av ScrapeRite. Ansök en gång – sedan loggar du in med e-post, ser dina katalogpriser och beställer när lagret behöver fyllas på."
-              : "Become a ScrapeRite reseller. Apply once, then sign in with your email to see trade prices and order whenever you need to restock."}</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <a href="#ansok" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#1F1B17] px-6 font-bold text-white">
-              {sv ? "Ansök nu" : "Apply now"} <ArrowDown size={18} aria-hidden="true" />
-            </a>
-            <Link href={login} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#1F1B17] px-6 font-bold">
-              <StorefrontAccountIcon className="size-5 shrink-0 rounded-full bg-white p-0.5" />
-              {sv ? "Logga in som återförsäljare" : "Reseller sign-in"}
-            </Link>
-          </div>
+      <ResellerHero>
+        <div className="grid min-w-0 flex-[1_1_560px] gap-5">
+          <p className="text-sm font-bold uppercase tracking-widest">{sv ? "För butiker, verkstäder & grossister" : "For shops, workshops & wholesalers"}</p>
+          <h1 className="max-w-[16ch] text-balance text-[clamp(2.5rem,6vw,6rem)] font-extrabold leading-[.95] tracking-[-.035em] [font-family:var(--font-bricolage)]">
+            {sv ? "En liten produkt som säljer sig själv vid kassan." : "A small product that sells itself at the till."}
+          </h1>
+          <p className="max-w-[46ch] text-lg leading-relaxed sm:text-xl">{sv
+            ? "Bli återförsäljare av ScrapeRite. Ansök en gång – sedan loggar du in med e-post, ser dina katalogpriser och beställer när lagret behöver fyllas på."
+            : "Become a ScrapeRite reseller. Apply once, then sign in with your email to see trade prices and order whenever you need to restock."}</p>
         </div>
-      </header>
+        <div className="flex flex-wrap gap-3">
+          <a href="#ansok" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#1F1B17] px-6 font-bold text-white">
+            {sv ? "Ansök nu" : "Apply now"} <ArrowDown size={18} aria-hidden="true" />
+          </a>
+          <Link href={login} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white px-6 font-bold text-white">
+            <StorefrontAccountIcon className="size-5 shrink-0 rounded-full bg-white p-0.5 text-[#1F1B17]" />
+            {sv ? "Logga in som återförsäljare" : "Reseller sign-in"}
+          </Link>
+        </div>
+      </ResellerHero>
 
       <ul className="mx-auto grid max-w-[1160px] gap-3 px-5 py-8 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
         {benefits.map(([Icon, title, englishTitle, description, englishDescription]) => <li key={title} className="grid content-start gap-2 rounded-[20px] border border-[#ECE4DB] bg-white p-5">
@@ -135,7 +134,7 @@ export default async function ResellerApplication({ params, searchParams }: {
                 <input type="checkbox" name="privacy" required className="mt-0.5 size-[22px] shrink-0 accent-[#F26B1D]" />
                 <span>{sv ? "Jag har läst" : "I have read"} <Link className="underline" href={localizedPath(lang, "/use-terms")}>{sv ? "användarvillkoren" : "the terms of use"}</Link> {sv ? "och" : "and"} <Link className="underline" href={localizedPath(lang, "/privacy-policy")}>{sv ? "integritetspolicyn" : "the privacy policy"}</Link>.</span>
               </label>
-              <button type="submit" className="min-h-12 w-fit rounded-full bg-[#1F1B17] px-6 font-bold text-white sm:col-span-2">
+              <button type="submit" className="brand-button min-h-[60px] w-fit rounded-full px-8 text-lg font-bold sm:col-span-2">
                 {sv ? "Skicka ansökan" : "Send application"}
               </button>
             </form>

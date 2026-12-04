@@ -42,7 +42,7 @@ export default async function CustomersPage({ params: routeParams, searchParams:
         <input type="search" name="q" defaultValue={q} maxLength={120} className="mt-1 block w-full rounded-lg border px-3 py-2"
           placeholder={channel === "b2b" ? "Företag, e-post eller org.nr" : "Namn eller e-post"} />
       </label>
-      <button className="rounded-full bg-[#F26B1D] px-4 py-2 font-semibold">Sök</button>
+      <button className="rounded-full brand-button px-4 py-2 font-semibold">Sök</button>
     </form>
     <div className="overflow-x-auto rounded-2xl border border-[#ECE4DB] bg-white">
       {customers.length === 0 ? <p className="p-5">Inga kunder att visa.</p> : <table className="w-full text-left text-sm">
