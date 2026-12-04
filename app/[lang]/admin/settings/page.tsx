@@ -4,13 +4,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { localeNames, locales, type ValidLocale } from "@/i18n/config";
 import { getStaffUser } from "@/lib/resellers";
+import { retailProducts } from "@/lib/catalog";
 import {
-  DEFAULT_DARK_LOGO, DEFAULT_HERO_IMAGE, DEFAULT_LOGO, homeCopyLimits, MAX_FEATURED_PRODUCTS,
+  DEFAULT_DARK_LOGO, DEFAULT_HERO_IMAGE, DEFAULT_LOGO, homeCopyLimits,
   readHomeCopy, readPageSeo, readSiteSettings, seoLimits,
 } from "@/lib/site-settings";
 import { getStaticSeoDefaults, isStaticSeoPath, productSeoDefaults, publicPageUrl, staticSeoPages } from "@/lib/storefront-seo";
 import { getProducts } from "@/lib/stripe/products";
 import { saveFeaturedProducts, saveHomeCopy, savePageSeo, saveSiteAsset } from "./actions";
+import { FeaturedProductsFields } from "./featured-products-fields";
 
 const control = "mt-1 block w-full rounded-lg border border-[#D5C9BE] bg-white px-3 py-2";
 const button = "w-fit rounded-full brand-button px-4 py-2 font-semibold";
@@ -128,19 +130,20 @@ export default async function SettingsPage({ params: routeParams, searchParams: 
           </section>
 
           <section className={panel}>
-            <h2 className="text-xl font-bold">Produkter i kortleken</h2>
-            <p className="text-sm text-[#5E554D]">Välj ordningen på korten. Tomma platser fylls med andra produkter i webbshoppen. Noll döljer kortleken.</p>
-            <form action={saveFeaturedProducts.bind(null, lang)} className="grid gap-3 sm:grid-cols-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xl font-bold">Produkter i kortleken</h2>
+              <a href={localizedPath(language)} target="_blank" rel="noopener" className="text-sm font-semibold underline">
+                Visa startsidan i ny flik
+              </a>
+            </div>
+            <p className="text-sm text-[#5E554D]">
+              Tomma platser fylls automatiskt. På mobilen visas bara det första kortet. Välj noll för att dölja alla kort.
+            </p>
+            <form key={JSON.stringify([settings.featured_count, settings.featured_product_ids])}
+              action={saveFeaturedProducts.bind(null, lang)} className="grid gap-3 sm:grid-cols-2">
               <input type="hidden" name="language" value={language} />
-              <label className="sm:col-span-2">Antal kort<select name="featured_count" defaultValue={settings.featured_count} className={`${control} max-w-36`}>
-                {Array.from({ length: MAX_FEATURED_PRODUCTS + 1 }, (_, count) => <option key={count} value={count}>{count}</option>)}
-              </select></label>
-              {Array.from({ length: MAX_FEATURED_PRODUCTS }, (_, index) => <label key={index}>Kort {index + 1}
-                <select name={`featured_${index + 1}`} defaultValue={settings.featured_product_ids[index] ?? ""} className={control}>
-                  <option value="">Automatiskt</option>
-                  {products.filter(({ defaultPrice }) => defaultPrice).map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
-                </select>
-              </label>)}
+              <FeaturedProductsFields count={settings.featured_count} slots={settings.featured_product_ids}
+                products={retailProducts(products).map(({ id, name }) => ({ id, name }))} controlClassName={control} />
               <button className={button}>Spara kortlek</button>
             </form>
           </section>

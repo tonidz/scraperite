@@ -1,6 +1,8 @@
 import { CURRENCY } from "@/lib/stripe/config";
 import type { StripeProduct } from "@/lib/stripe/products";
 
+export const MAX_FEATURED_PRODUCTS = 4;
+
 export type CatalogProduct = Omit<StripeProduct, "defaultPrice"> & {
   defaultPrice: NonNullable<StripeProduct["defaultPrice"]>;
 };
