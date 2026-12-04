@@ -4,14 +4,16 @@ import { localizedPath } from "@/i18n/paths";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { deliverResellerNotifications, getResellerSession, getStaffUser } from "@/lib/resellers";
+import { sendGuestOrderLink, validGuestEmail } from "@/lib/guest-order-mail";
+import { hashGuestToken, makeGuestToken } from "@/lib/guest-orders";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 export async function applyForReseller(lang: "sv" | "en", form: FormData) {
   const path = localizedPath(lang, "/resellers");
-  const session = await getResellerSession();
-  if (!session) return redirect(`${path}?state=expired`);
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  if (!validGuestEmail(email)) redirect(`${path}?state=email#ansok`);
 
   const fields = ["company_name", "registration_number", "contact_name", "phone", "business_type", "shipping_address"];
   const p_application: Record<string, string> = {};
@@ -20,16 +22,29 @@ export async function applyForReseller(lang: "sv" | "en", form: FormData) {
   }
   if (fields.some((field) => !p_application[field] || p_application[field].length > 260) ||
       p_application.website.length > 260 || p_application.message.length > 1800 ||
-      form.get("privacy") !== "on") redirect(`${path}?state=input`);
-  if (p_application.website && !/^https?:\/\/[^\s]+$/i.test(p_application.website)) redirect(`${path}?state=input`);
+      form.get("privacy") !== "on") redirect(`${path}?state=input#ansok`);
+  if (p_application.website && !/^https?:\/\/[^\s]+$/i.test(p_application.website)) redirect(`${path}?state=input#ansok`);
 
-  const { data, error } = await getSupabaseAdmin().rpc("submit_reseller_application", {
-    p_session_hash: session.hash,
-    p_application,
+  const client = getSupabaseAdmin();
+  const session = await getResellerSession();
+  if (session?.email === email) {
+    const { data, error } = await client.rpc("submit_reseller_application", {
+      p_session_hash: session.hash,
+      p_application,
+    });
+    if (error || typeof data !== "string") redirect(`${path}?state=unavailable#ansok`);
+    await deliverResellerNotifications(data);
+    redirect(`${path}?state=submitted#ansok`);
+  }
+
+  const token = makeGuestToken();
+  const { data: issued, error } = await client.rpc("issue_reseller_application_link", {
+    p_email: email, p_token_hash: hashGuestToken(token), p_application,
   });
-  if (error || typeof data !== "string") redirect(`${path}?state=unavailable`);
-  await deliverResellerNotifications(data);
-  redirect(path);
+  if (error) redirect(`${path}?state=unavailable#ansok`);
+  if (!issued) redirect(`${path}?state=wait#ansok`);
+  const result = await sendGuestOrderLink(lang, email, token, "reseller-application");
+  redirect(`${path}?state=${result.success ? "sent" : "unavailable"}#ansok`);
 }
 
 export async function placeResellerOrder(lang: "sv" | "en", form: FormData) {

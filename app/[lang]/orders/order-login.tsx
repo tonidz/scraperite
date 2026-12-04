@@ -1,6 +1,7 @@
 import { localizedPath } from "@/i18n/paths";
 import Link from "next/link";
 import { Mail } from "lucide-react";
+import type { GuestDestination } from "@/lib/guest-order-destination";
 import type { ValidLocale } from "@/i18n/config";
 import { confirmOrderLink, requestOrderLink } from "./actions";
 import { OrderBrand, orderPortalClassName } from "./order-brand";
@@ -10,15 +11,20 @@ export function OrderLogin({ lang, state, confirm, destination }: {
   lang: ValidLocale;
   state?: string;
   confirm?: boolean;
-  destination?: "resellers";
+  destination?: GuestDestination;
 }) {
   const sv = lang === "sv";
   const path = localizedPath(lang, "/orders");
   const sent = state === "sent";
-  const title = confirm ? (destination ? (sv ? "Öppna återförsäljarportalen" : "Open the reseller portal") : (sv ? "Öppna Mina order" : "Open My orders"))
+  const application = confirm && destination === "reseller-application";
+  const confirmTitle = destination === "resellers" ? (sv ? "Öppna återförsäljarportalen" : "Open the reseller portal") : (sv ? "Öppna Mina order" : "Open My orders");
+  const title = application ? (sv ? "Bekräfta din ÅF-ansökan" : "Confirm your reseller application")
+    : confirm ? confirmTitle
     : sent ? (sv ? "Kolla din inkorg" : "Check your inbox")
     : (sv ? "Logga in" : "Sign in");
-  const description = confirm
+  const description = application
+    ? (sv ? "Bekräfta din e-postadress för att skicka ansökan till ScrapeRite." : "Confirm your email address to submit your application to ScrapeRite.")
+    : confirm
     ? (sv ? "Bekräfta att du vill logga in med länken från ditt mejl." : "Confirm that you want to sign in with the link from your email.")
     : sent
       ? (sv ? "Öppna inloggningslänken i mejlet. Den gäller i fem minuter." : "Open the sign-in link in the email. It expires in five minutes.")
@@ -48,7 +54,7 @@ export function OrderLogin({ lang, state, confirm, destination }: {
             </div>
             <div>
               <strong>{sv ? "Återförsäljare?" : "Reseller?"}</strong>
-              <Link href={localizedPath(lang, "/resellers")}>{sv ? "Till återförsäljarinloggningen" : "Go to reseller sign-in"}</Link>
+              <Link href={localizedPath(lang, "/resellers/login")}>{sv ? "Till återförsäljarinloggningen" : "Go to reseller sign-in"}</Link>
             </div>
           </div>
         </div>
@@ -62,7 +68,7 @@ export function OrderLogin({ lang, state, confirm, destination }: {
             {error && <p role="alert" className={styles.notice}>{error}</p>}
             {confirm ? (
               <form action={confirmOrderLink.bind(null, lang, destination)}>
-                <button className={styles.primary} type="submit">{sv ? "Logga in" : "Sign in"}</button>
+                <button className={styles.primary} type="submit">{application ? (sv ? "Bekräfta och skicka ansökan" : "Confirm and submit application") : (sv ? "Logga in" : "Sign in")}</button>
               </form>
             ) : sent ? (
               <Link href={path}>{sv ? "Fel e-post? Försök igen" : "Wrong email? Try again"}</Link>

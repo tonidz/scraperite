@@ -3,13 +3,13 @@
 import { localizedPath } from "@/i18n/paths";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { EmailService } from "@/lib/email-service";
-import { buildScraperiteEmail } from "@/lib/scraperite-emails";
+import { sendGuestOrderLink, validGuestEmail } from "@/lib/guest-order-mail";
+import { guestDestinationPath, type GuestDestination } from "@/lib/guest-order-destination";
+import { deliverResellerNotifications } from "@/lib/resellers";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import {
   guestCookieOptions,
   guestLinkCookie,
-  guestOrderOrigin,
   guestSessionCookie,
   guestSessionHash,
   hashGuestToken,
@@ -19,56 +19,62 @@ import {
 
 export async function requestOrderLink(lang: "sv" | "en", formData: FormData) {
   const locale = lang === "en" ? "en" : "sv";
-  const path = localizedPath(locale, "/orders");
-  const reseller = formData.get("destination") === "resellers";
-  const target = reseller ? localizedPath(locale, "/resellers") : path;
+  const destination = formData.get("destination") === "resellers" ? "resellers" : undefined;
+  const target = guestDestinationPath(locale, destination);
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (email.length > 254 || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z0-9-]+$/.test(email)) {
-    redirect(`${target}?state=email`);
+  if (!validGuestEmail(email)) redirect(`${target}?state=email`);
+
+  const client = getSupabaseAdmin();
+  if (destination === "resellers") {
+    const { data, error } = await client.from("reseller_applications").select("id").eq("email", email).maybeSingle();
+    if (error) redirect(`${target}?state=unavailable`);
+    if (!data) redirect(`${target}?state=sent`);
   }
 
   const token = makeGuestToken();
-  const link = new URL(`${path}/link`, guestOrderOrigin());
-  link.searchParams.set("token", token);
-  if (reseller) link.searchParams.set("destination", "resellers");
-  const { data: issued, error } = await getSupabaseAdmin().rpc("issue_guest_order_link", {
+  const { data: issued, error } = await client.rpc("issue_guest_order_link", {
     p_email: email,
     p_token_hash: hashGuestToken(token),
   });
   if (error) redirect(`${target}?state=unavailable`);
 
   if (issued) {
-    const message = buildScraperiteEmail({ event: "sign-in", lang: locale, link: link.href });
-    const result = await EmailService.sendTransactionalEmail({ to: email, ...message }, "sign-in-" + hashGuestToken(token));
+    const result = await sendGuestOrderLink(locale, email, token, destination);
     if (!result.success) redirect(`${target}?state=unavailable`);
   }
 
   redirect(`${target}?state=sent`);
 }
 
-export async function confirmOrderLink(lang: "sv" | "en", destination?: "resellers") {
+export async function confirmOrderLink(lang: "sv" | "en", destination?: GuestDestination) {
   const path = localizedPath(lang, "/orders");
-  const target = destination === "resellers" ? path.replace(/orders$/, "resellers") : path;
+  const target = guestDestinationPath(lang, destination);
   const cookieStore = await cookies();
   const pending = parseGuestToken(cookieStore.get(guestLinkCookie)?.value);
-  if (!pending) return redirect(`${target}?state=expired`);
+  if (!pending) redirect(`${target}?state=expired`);
 
   const token = makeGuestToken();
-  const { data: redeemed, error } = await getSupabaseAdmin().rpc("redeem_guest_order_link", {
-    p_token_hash: hashGuestToken(pending),
-    p_session_hash: hashGuestToken(token),
-  });
+  const hashes = { p_token_hash: hashGuestToken(pending), p_session_hash: hashGuestToken(token) };
+  const client = getSupabaseAdmin();
+  const application = destination === "reseller-application";
+  const { data: redeemed, error } = application
+    ? await client.rpc("redeem_reseller_application_link", hashes)
+    : await client.rpc("redeem_guest_order_link", hashes);
   if (error) redirect(`${target}?state=unavailable`);
 
   cookieStore.set(guestLinkCookie, "", { ...guestCookieOptions, path, maxAge: 0 });
   if (!redeemed) redirect(`${target}?state=expired`);
 
   cookieStore.set(guestSessionCookie, token, { ...guestCookieOptions, path: "/", maxAge: 60 * 60 });
+  if (application && typeof redeemed === "string") {
+    await deliverResellerNotifications(redeemed);
+    redirect(`${target}?state=submitted#ansok`);
+  }
   redirect(target);
 }
 
 export async function signOutOfOrders(lang: "sv" | "en", destination?: "resellers") {
-  const path = localizedPath(lang, destination === "resellers" ? "/resellers" : "/orders");
+  const path = localizedPath(lang, destination === "resellers" ? "/resellers/login" : "/orders");
   const sessionHash = await guestSessionHash();
   if (sessionHash) {
     const { error } = await getSupabaseAdmin().from("guest_order_sessions").delete().eq("token_hash", sessionHash);

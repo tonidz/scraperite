@@ -120,7 +120,7 @@ export function ProductDetails({ product, brand, packages, related, metadata, la
               </details>
               <details>
                 <summary><Store size={20} aria-hidden="true" /> {sv ? "ÅF" : "Resellers"}</summary>
-                <div><Link href={localizedPath(lang, "/resellers")}>{sv ? "Logga in för återförsäljarpriser" : "Sign in for reseller prices"}</Link></div>
+                <div><Link href={localizedPath(lang, "/resellers/login")}>{sv ? "Logga in för återförsäljarpriser" : "Sign in for reseller prices"}</Link></div>
               </details>
             </div>
           </div>

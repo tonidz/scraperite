@@ -40,8 +40,8 @@ export function Footer({ dict, lang }: FooterProps) {
       [`${base}/company-details`, sv ? "Företagsuppgifter" : "Company details"],
     ] },
     { title: sv ? "Återförsäljare" : "Resellers", links: [
-      [`${base}/resellers`, dict.resellers],
-      [`${base}/resellers/portal`, sv ? "Logga in i portalen" : "Sign in to the portal"],
+      [`${base}/resellers`, sv ? "Bli återförsäljare" : "Become a reseller"],
+      [`${base}/resellers/login`, sv ? "Logga in i portalen" : "Sign in to the portal"],
     ] },
   ];
   const linkStyle = "transition-colors hover:text-white hover:underline focus-visible:underline";

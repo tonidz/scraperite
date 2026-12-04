@@ -9,7 +9,7 @@ type Details = [string, string][];
 type OrderInfo = { reference: string; items: Line[]; total: number; currency: string };
 type Base = { lang?: ValidLocale };
 type Mail = Base & (
-  | { event: "sign-in"; link: string; staff?: boolean }
+  | { event: "sign-in"; link: string; staff?: boolean; resellerApplication?: boolean }
   | { event: "customer-order"; order: OrderInfo; customer?: string; shipping: number; address?: string[]; ordersUrl: string }
   | { event: "order-shipped"; reference: string; trackingNumber?: string; trackingUrl?: string; carrier?: string; ordersUrl: string }
   | { event: "application-received"; company: string }
@@ -62,6 +62,18 @@ function content(mail: Mail): Content {
 
   switch (mail.event) {
     case "sign-in":
+      if (mail.resellerApplication) {
+        return {
+          subject: l("Bekräfta din ÅF-ansökan till ScrapeRite", "Confirm your ScrapeRite reseller application"),
+          heading: l("Bekräfta din e-postadress", "Confirm your email address"),
+          paragraphs: [
+            l("Öppna länken och bekräfta din e-postadress för att skicka ansökan. Länken gäller i fem minuter.",
+              "Open the link and confirm your email address to submit your application. The link expires in five minutes."),
+            l("Om du inte har bett om länken kan du ignorera mejlet.", "If you didn’t request a link, you can ignore this email."),
+          ],
+          cta: { label: l("Bekräfta ansökan", "Confirm application"), url: mail.link },
+        };
+      }
       return {
         subject: mail.staff
           ? l("Din inloggningslänk till ScrapeRites backoffice", "Your ScrapeRite back office sign-in link")

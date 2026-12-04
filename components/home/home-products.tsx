@@ -96,7 +96,7 @@ export function ProductFan({ products, lang }: { products: CatalogProduct[]; lan
                   <AddProduct product={product} lang={lang} label={sv ? "Lägg i varukorgen" : "Add to cart"} />
                   <Link href={href} className={styles.outline}>{sv ? "Läs mer" : "Details"}</Link>
                 </div>
-                <Link href={localizedPath(lang, "/resellers")} className={styles.catalog}>
+                <Link href={localizedPath(lang, "/resellers/login")} className={styles.catalog}>
                   <strong>{sv ? "Återförsäljare?" : "Reseller?"}</strong> {sv ? "Katalogpris" : "Catalog pricing"}
                 </Link>
               </>

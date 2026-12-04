@@ -18,7 +18,7 @@ export default async function ResellerCatalog({ params: routeParams, searchParam
   const searchParams = await routeSearchParams;
   const sv = lang === "sv";
   const session = await getResellerSession();
-  if (session?.account?.status !== "approved") return redirect(localizedPath(lang, "/resellers"));
+  if (session?.account?.status !== "approved") return redirect(localizedPath(lang, "/resellers/login"));
   const account = session.account;
   const supabase = getSupabaseAdmin();
 

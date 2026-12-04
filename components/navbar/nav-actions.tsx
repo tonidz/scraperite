@@ -118,7 +118,10 @@ export function NavActions() {
           <DropdownMenuItem onClick={() => router.push(localizedPath(lang, "/orders"))}>
             {lang === "sv" ? "Mina order" : "My orders"}
           </DropdownMenuItem>
-          {isMounted && isAuthenticated ? (
+          <DropdownMenuItem onClick={() => router.push(localizedPath(lang, "/resellers/login"))}>
+            {lang === "sv" ? "Återförsäljarkonto" : "Reseller account"}
+          </DropdownMenuItem>
+          {isMounted && isAuthenticated && (
             <>
               <DropdownMenuItem onClick={() => router.push(localizedPath(lang, "/welcome"))}>
                 {lang === "sv" ? "Välkommen" : "Welcome"}
@@ -130,10 +133,6 @@ export function NavActions() {
                 {lang === "sv" ? "Logga ut" : "Sign out"}
               </DropdownMenuItem>
             </>
-          ) : (
-            <DropdownMenuItem onClick={() => router.push(localizedPath(lang, "/resellers"))}>
-              {lang === "sv" ? "Återförsäljare" : "Reseller sign-in"}
-            </DropdownMenuItem>
           )}
         </DropdownMenuContent>
       </DropdownMenu>

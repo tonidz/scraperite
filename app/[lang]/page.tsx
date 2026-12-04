@@ -34,7 +34,7 @@ export default async function HomePage({ params: routeParams }: { params: Promis
   const [catalog, settings, copy] = await Promise.all([getProducts(), readSiteSettings(), readHomeCopy(lang)]);
   const products = retailProducts(catalog);
   const featured = selectFeaturedProducts(products, settings);
-  const resellerApplicationHref = localizedPath(lang, "/resellers");
+  const resellerApplicationHref = localizedPath(lang, "/resellers#ansok");
   const shopHref = featured[0] ? localizedPath(lang, `/products/${featured[0].id}`) : "#produkter";
   const standardShipping = SHIPPING_OPTIONS[0];
 

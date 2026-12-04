@@ -1,4 +1,4 @@
-import { localizedPath } from "@/i18n/paths";
+import { guestDestinationPath, parseGuestDestination } from "@/lib/guest-order-destination";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -17,9 +17,9 @@ export default async function ConfirmOrderLink({ params: routeParams, searchPara
   const params = await routeParams;
   const searchParams = await routeSearchParams;
   const lang = params.lang === "en" ? "en" : "sv";
-  const destination = searchParams.destination === "resellers" ? "resellers" : undefined;
+  const destination = parseGuestDestination(searchParams.destination);
   if (!parseGuestToken((await cookies()).get(guestLinkCookie)?.value)) {
-    redirect(localizedPath(lang, `/${destination ?? "orders"}?state=expired`));
+    redirect(`${guestDestinationPath(lang, destination)}?state=expired`);
   }
   return <OrderLogin lang={lang} confirm destination={destination} />;
 }
