@@ -1,37 +1,86 @@
 import { notFound } from "next/navigation";
+import { localizedPath } from "@/i18n/paths";
 import { getStaffUser } from "@/lib/resellers";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { reviewReseller } from "../../resellers/actions";
+import { addResellerApplication, reviewReseller } from "../../resellers/actions";
+import styles from "../admin.module.css";
 
-export default async function ResellerReview({ params: routeParams }: { params: Promise<{ lang: "sv" | "en" }> }) {
-  const { lang } = await routeParams;
+const date = new Intl.DateTimeFormat("sv-SE", { dateStyle: "medium", timeZone: "Europe/Stockholm" });
+const fields = [
+  ["company_name", "Företag"], ["registration_number", "Organisationsnummer"], ["contact_name", "Kontaktperson"],
+  ["phone", "Telefon"], ["email", "E-post"], ["business_type", "Verksamhet"], ["shipping_address", "Leveransadress"],
+] as const;
+
+export default async function ResellerReview({ params, searchParams }: {
+  params: Promise<{ lang: string }>;
+  searchParams: Promise<{ q?: string; state?: string }>;
+}) {
+  const [{ lang: routeLang }, query] = await Promise.all([params, searchParams]);
   if (!await getStaffUser()) notFound();
-  const { data, error } = await getSupabaseAdmin().from("reseller_applications")
-    .select("id,company_name,email,status,price_level,invoice_enabled,contact_name,phone,registration_number,business_type,website,shipping_address,message")
-    .order("created_at", { ascending: false }).limit(100);
+  const lang = routeLang === "en" ? "en" : "sv";
+  const path = localizedPath(lang, "/admin/resellers");
+  const search = typeof query.q === "string" ? query.q.trim().slice(0, 120) : "";
+  const selection = "id,company_name,email,status,price_level,invoice_enabled,contact_name,phone,registration_number,business_type,website,shipping_address,message,created_at";
+  const database = getSupabaseAdmin();
+  const { data, error } = await database.from("reseller_applications").select(selection).order("created_at", { ascending: false }).limit(100);
   if (error) throw new Error("Could not read reseller applications");
+  const accounts = (data ?? []).filter(row => [row.company_name, row.email, row.contact_name, row.registration_number]
+    .some(value => value?.toLowerCase().includes(search.toLowerCase())));
+  const pending = accounts.filter(row => row.status === "pending");
+  const approved = accounts.filter(row => row.status === "approved");
+  const rejected = accounts.filter(row => row.status === "rejected");
 
-  return (
-    <section className="min-h-screen bg-[#FBF8F4] px-5 py-10">
-      <div className="mx-auto max-w-[1096px] space-y-6">
-        <h1 className="text-4xl font-extrabold">Återförsäljare</h1>
-        {data?.map((row) => (
-          <article id={row.id} key={row.id} className="space-y-2 rounded-2xl border border-[#ECE4DB] bg-white p-5">
-            <h2 className="text-xl font-bold">{row.company_name}</h2>
-            <p>{row.contact_name} · {row.email} · {row.phone}</p>
-            <p>{row.registration_number} · {row.business_type} · {row.shipping_address}</p>
-            {row.website && <p>{row.website}</p>}{row.message && <p>{row.message}</p>}
-            <p>{row.status === "pending" ? "Väntar på granskning" : row.status === "rejected" ? "Avslagen" :
-              `Godkänd${row.price_level && row.price_level !== "standard" ? ` · Nivå ${row.price_level}` : ""}${row.invoice_enabled ? " · Faktura" : ""}`}</p>
-            {row.status === "pending" && <form action={reviewReseller.bind(null, lang, row.id)} className="flex flex-wrap items-center gap-3 border-t pt-4">
-              <label><input name="invoice" type="checkbox" /> Tillåt fakturaorder</label>
-              <button name="decision" value="approved" className="rounded-full bg-[#F26B1D] px-4 py-2 font-bold">Godkänn</button>
-              <button name="decision" value="rejected" className="rounded-full border px-4 py-2">Avslå</button>
-            </form>}
-          </article>
-        ))}
-        {!data?.length && <p>Inga ansökningar ännu.</p>}
-      </div>
+  return <section className={styles.page}>
+    <header className={styles.header}>
+      <div><h1>Återförsäljare</h1><p>Granska ansökningar, sätt prisnivå och följ upp era återförsäljare.</p></div>
+      <form action={path} className={styles.search}>
+        <input type="search" name="q" defaultValue={search} aria-label="Sök återförsäljare" placeholder="Sök kund eller företag…" />
+      </form>
+    </header>
+    {query.state && <p role="status" className={styles.badge}>{query.state === "duplicate" ? "E-postadressen finns redan."
+      : query.state === "input" ? "Kontrollera uppgifterna i formuläret." : "Ändringen kunde inte sparas."}</p>}
+    <details className={styles.panel}>
+      <summary className="cursor-pointer font-semibold">+ Lägg till manuellt</summary>
+      <form action={addResellerApplication.bind(null, lang)} className="mt-4 grid gap-3 sm:grid-cols-2">
+        {fields.map(([name, label]) => <label key={name} className="grid gap-1 text-sm">{label}
+          <input name={name} type={name === "email" ? "email" : name === "phone" ? "tel" : "text"} required maxLength={name === "email" ? 254 : 260} className="rounded-lg border p-2" />
+        </label>)}
+        <button type="submit" className={`${styles.pill} w-fit self-end`}>Spara ansökan</button>
+      </form>
+    </details>
+    <section>
+      <div className={styles.panelHead}><h2 className="font-bold">Nya ansökningar <span className={styles.badge}>{pending.length}</span></h2></div>
+      {pending.length ? <div className={styles.applicationGrid}>{pending.map(row => <article id={row.id} key={row.id} className={`${styles.panel} ${styles.application}`}>
+        <div className="flex flex-wrap justify-between gap-2"><h3 className="text-lg font-bold">{row.company_name}</h3>
+          <time className={styles.muted} dateTime={row.created_at}>{date.format(new Date(row.created_at))}</time></div>
+        <p className={styles.muted}>Org.nr {row.registration_number} · {row.business_type}</p>
+        <div><strong>{row.contact_name}</strong><p>{row.email} · {row.phone}</p><p>{row.shipping_address}</p></div>
+        {row.website && <p className="break-all">{row.website}</p>}{row.message && <p className="break-words">{row.message}</p>}
+        <form action={reviewReseller.bind(null, lang, row.id)} className="grid gap-3 border-t pt-3">
+          <label className="flex flex-wrap items-center gap-2">Prisnivå <select name="price_level" className="rounded-lg border px-2 py-1" defaultValue="standard">
+            <option value="standard">Standard</option><option value="A">A</option><option value="B">B</option><option value="C">C</option>
+          </select></label>
+          <label><input name="invoice" type="checkbox" /> Tillåt fakturaorder</label>
+          <div className={styles.controls}>
+            <button name="decision" value="approved" className="rounded-full bg-[#F26B1D] px-4 py-2 font-bold">Godkänn</button>
+            <button name="decision" value="rejected" className={styles.pill}>Avslå</button>
+          </div>
+        </form>
+      </article>)}</div> : <p className={styles.muted}>Inga väntande ansökningar.</p>}
     </section>
-  );
+    <section className={styles.panel}>
+      <div className={styles.panelHead}><h2>Godkända återförsäljare</h2></div>
+      <div className={styles.tableWrap}><table className={styles.table}>
+        <thead><tr>{["Företag", "Org.nr", "Kontakt", "Prisnivå", "Betalning"].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+        <tbody>{approved.length ? approved.map(row => <tr id={row.id} key={row.id}>
+          <td className="font-bold">{row.company_name}</td><td>{row.registration_number}</td><td>{row.contact_name}<br />{row.email}</td>
+          <td><span className={styles.badge}>{row.price_level === "standard" ? "Standard" : row.price_level}</span></td>
+          <td>{row.invoice_enabled ? "Faktura" : "Faktura ej aktiverad"}</td>
+        </tr>) : <tr><td colSpan={5} className={styles.muted}>Inga godkända återförsäljare att visa.</td></tr>}</tbody>
+      </table></div>
+    </section>
+    {rejected.length > 0 && <details className={styles.panel}><summary className="cursor-pointer font-semibold">Avslagna ansökningar ({rejected.length})</summary>
+      <ul className="mt-3 grid gap-2">{rejected.map(row => <li key={row.id} id={row.id}>{row.company_name} · {row.email}</li>)}</ul>
+    </details>}
+  </section>;
 }
