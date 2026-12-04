@@ -1,7 +1,7 @@
 import { localizedPath } from "@/i18n/paths";
 import { staticPageMetadata } from "@/lib/storefront-seo";
 import Link from "next/link";
-import { Car, Factory, Home, LayoutGrid, Lightbulb, Sailboat } from "lucide-react";
+import { ArrowRight, Car, Factory, Home, LayoutGrid, Lightbulb, Sailboat } from "lucide-react";
 import { PostsGrid } from "@/components/posts/posts-grid";
 import { UseCaseVideo } from "@/components/use-cases/use-case-video";
 import styles from "@/components/use-cases/use-cases.module.css";
@@ -66,7 +66,9 @@ export default async function UseCasesPage({
                   <span className={styles.icon}><Icon size={26} aria-hidden="true" /></span>
                   <div className={styles.cardLabels}>
                     <span className={styles.tag}>{getUseCaseLabel(item.category, lang)}</span>
-                    <Link href={localizedPath(lang, "/demo")} className={styles.demoBadge}>Demo</Link>
+                    <Link href={localizedPath(lang, "/demo")} className={styles.demoBadge}>
+                      Demo <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
                   </div>
                 </div>
                 <h2>{item.title}</h2>
