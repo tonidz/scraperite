@@ -3,6 +3,28 @@ import { productChapters, type ProductChapter } from "@/lib/product-chapters";
 type StorySection = { heading: string; body: string; imageAlt: string };
 
 const stories: Record<string, readonly [StorySection, StorySection, StorySection, StorySection]> = {
+  prod_shop_big_gripper_orange: [
+    {
+      heading: "Långt handtag. Bättre grepp.",
+      body: "En envis etikett borde inte vara ett projekt. Med Big Gripper får du ett långt handtag som gör det lättare att hålla ett stadigt grepp när du lossar klistermärken och limrester. Förpackningen innehåller en hållare och två orange allroundblad i plast.",
+      imageAlt: "Illustration av en orange Big Gripper med blad bredvid en uppvikt etikett",
+    },
+    {
+      heading: "Lyft etiketten från kanten",
+      body: "Torka bort sand och lösa partiklar från ytan. Håll bladet i låg vinkel, för eggen in under etikettens kant och arbeta med korta, lätta drag. Torka av bladet mellan dragen så att du inte för tillbaka det du just fått loss.",
+      imageAlt: "Illustration av en hand som använder en orange plastskrapa för att lyfta en etikett från glas",
+    },
+    {
+      heading: "För glas, kakel och andra släta ytor",
+      body: "Prova Big Gripper när prislappen sitter kvar på en glasburk, när en dekal ska bort från en ruta eller när du behöver lossa rester på slätt, glaserat kakel. Kontrollera skötselråden för ytan och testa först på ett undanskymt ställe, särskilt på lackerade eller belagda ytor.",
+      imageAlt: "Illustration av Big Gripper bredvid provbitar av glas och glaserat kakel",
+    },
+    {
+      heading: "Byt blad och behåll handtaget",
+      body: "När eggen är sliten eller skadad byter du plastbladet och fortsätter använda handtaget. Välj ett ersättningsblad som passar Big Gripper. Sortera förpackningen och lämna använda blad enligt anvisningarna där du bor.",
+      imageAlt: "Illustration av en orange Big Gripper med monterat blad och ett löst plastblad",
+    },
+  ],
   prod_shop_lil_gripper_orange: [
     {
       heading: "Liten nog för kökslådan",
