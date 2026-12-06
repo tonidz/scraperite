@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { availableStock, listShopProducts, readShopProduct, shopPackageAmount, type ShopProduct } from "@/lib/shop-catalog";
+import { availableStock, listShopProducts, readShopProduct, shopPackageAmount, type ShopPackage, type ShopProduct } from "@/lib/shop-catalog";
 import { CURRENCY } from "./config";
 
 export interface StripeProduct {
@@ -14,6 +14,7 @@ export interface StripeProduct {
   defaultPrice: {
     id: string
     unitAmount: number
+    saleReferenceAmount?: number
     currency: string
     label?: string | null
   } | null
@@ -42,6 +43,12 @@ export interface ProductPackage {
   taxBehavior?: "inclusive" | "exclusive";
 }
 
+function saleReferenceAmount(pack: ShopPackage) {
+  const reference = pack.sale_reference_amount;
+  return pack.sale_amount !== null && typeof reference === "number" && reference > pack.sale_amount
+    ? reference : undefined;
+}
+
 function formatShopProduct(product: ShopProduct): StripeProduct {
   const pack = product.packages.find((option) => option.id === product.default_price_id && option.active);
   return {
@@ -54,7 +61,13 @@ function formatShopProduct(product: ShopProduct): StripeProduct {
     metadata: product.metadata,
     catalogNameEdited: product.imported_name === null || product.name !== product.imported_name,
     catalogDescriptionEdited: product.description !== product.imported_description,
-    defaultPrice: pack ? { id: pack.id, unitAmount: shopPackageAmount(pack), currency: CURRENCY.toLowerCase(), label: pack.label } : null,
+    defaultPrice: pack ? {
+      id: pack.id,
+      unitAmount: shopPackageAmount(pack),
+      saleReferenceAmount: saleReferenceAmount(pack),
+      currency: CURRENCY.toLowerCase(),
+      label: pack.label,
+    } : null,
   };
 }
 
@@ -77,9 +90,7 @@ export const getProductPackages = cache(async (product: StripeProduct): Promise<
     .map((pack) => ({
       id: pack.id,
       amount: shopPackageAmount(pack),
-      saleReferenceAmount: pack.sale_amount !== null &&
-        typeof pack.sale_reference_amount === "number" && pack.sale_reference_amount > pack.sale_amount
-        ? pack.sale_reference_amount : undefined,
+      saleReferenceAmount: saleReferenceAmount(pack),
       currency: CURRENCY.toLowerCase(),
       label: pack.label,
     }));

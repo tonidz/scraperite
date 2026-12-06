@@ -256,6 +256,26 @@
   color: var(--mute);
 }
 
+.price .campaignBadge {
+  align-self: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fdebdd;
+  color: #983a09;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.campaignReference {
+  flex-basis: 100%;
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.campaignReference s {
+  white-space: nowrap;
+}
+
 .purchase {
   gap: 6px;
 }
@@ -661,7 +681,7 @@
     overflow-wrap: anywhere;
   }
 
-  .mobileFeaturedCopy > span {
+  .mobileFeaturedBadge {
     justify-self: start;
     padding: 3px 8px;
     border-radius: 99px;
@@ -672,6 +692,7 @@
   }
 
   .mobileFeaturedCopy strong { font-size: 16px; }
+  .mobileFeaturedCopy .price { gap: 3px 6px; }
   .mobileFeatured > span { max-width: 7ch; font-size: 12px; }
 
   .tipBand { margin-top: 28px; }

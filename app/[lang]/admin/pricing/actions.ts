@@ -40,6 +40,7 @@ async function staffClient() {
 function refreshStorefront(productId?: string) {
   for (const locale of ["sv", "en"]) {
     revalidatePath(`/${locale}`);
+    if (locale === "sv") revalidatePath("/");
     revalidatePath(`/${locale}/collections`);
     if (productId) {
       revalidatePath(`/${locale}/products/${productId}`);
