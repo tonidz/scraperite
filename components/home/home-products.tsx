@@ -14,13 +14,33 @@ function productImage(product: CatalogProduct) {
   return product.images[0] ?? "";
 }
 
-function price(product: CatalogProduct, lang: ValidLocale) {
+function price(product: CatalogProduct, lang: ValidLocale, amount = product.defaultPrice.unitAmount) {
   return new Intl.NumberFormat(lang === "sv" ? "sv-SE" : "en-GB", {
     style: "currency",
     currency: product.defaultPrice.currency,
     maximumFractionDigits: 2,
     minimumFractionDigits: 0,
-  }).format(product.defaultPrice.unitAmount / 100);
+  }).format(amount / 100);
+}
+
+function HeroPrice({ product, lang, compact }: { product: CatalogProduct; lang: ValidLocale; compact?: boolean }) {
+  const reference = product.defaultPrice.saleReferenceAmount;
+  const sv = lang === "sv";
+
+  return (
+    <span className={styles.price}>
+      {compact ? <b>{price(product, lang)}</b> : <>
+        <strong>{price(product, lang)}</strong>
+        <span>{sv ? "inkl. moms" : "incl. VAT"}</span>
+      </>}
+      {reference !== undefined && <>
+        <span className={styles.campaignBadge}>{sv ? "Kampanj" : "Sale"}</span>
+        <small className={styles.campaignReference}>
+          {sv ? "Tidigare lägsta pris" : "Previous lowest price"}{" "}<s>{price(product, lang, reference)}</s>
+        </small>
+      </>}
+    </span>
+  );
 }
 
 function AddProduct({ product, label, lang, compact }: {
@@ -93,10 +113,7 @@ export function ProductFan({ products, lang }: { products: CatalogProduct[]; lan
                   <h2><Link href={href} ref={(link) => { links.current[index] = link; }}>{product.name}</Link></h2>
                   {product.description && <p className={styles.productDescription}>{product.description}</p>}
                 </div>
-                <div className={styles.price}>
-                  <strong>{price(product, lang)}</strong>
-                  <span>{sv ? "inkl. moms" : "incl. VAT"}</span>
-                </div>
+                <HeroPrice product={product} lang={lang} />
                 <div className={styles.purchase}>
                   <AddProduct product={product} lang={lang} label={sv ? "Lägg i varukorgen" : "Add to cart"} />
                   <Link href={href} className={styles.outline}>{sv ? "Läs mer" : "Details"}</Link>
@@ -130,9 +147,10 @@ export function MobileFeaturedProduct({ product, lang }: { product: CatalogProdu
       <Link href={href} className={styles.mobileFeaturedLink}>
         <span className={styles.mobileFeaturedPhoto}><ProductPhoto product={product} sizes="76px" /></span>
         <span className={styles.mobileFeaturedCopy}>
-          <span>{sv ? "Utvald" : "Featured"}</span>
+          {product.defaultPrice.saleReferenceAmount === undefined &&
+            <span className={styles.mobileFeaturedBadge}>{sv ? "Utvald" : "Featured"}</span>}
           <strong>{product.name}</strong>
-          <b>{price(product, lang)}</b>
+          <HeroPrice product={product} lang={lang} compact />
         </span>
       </Link>
       <AddProduct product={product} lang={lang} label={sv ? "Lägg i varukorgen" : "Add to cart"} compact="always" />
