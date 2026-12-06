@@ -62,7 +62,7 @@ export function NavLinks() {
           <div className="mx-auto grid max-w-[1160px] grid-cols-3 gap-8 px-8 py-8 text-[#1F1B17]">
             <section className="flex flex-col gap-2">
               <h2 className="mb-1 text-sm font-bold text-[#983A09]">{sv ? "Sortiment" : "Catalog"}</h2>
-              <Link className={panelLink} href={`${base}/collections`} onClick={() => setOpen(false)}>{sv ? "Alla produkter" : "All products"}</Link>
+              <Link className={panelLink} href={localizedPath(lang, "/collections")} onClick={() => setOpen(false)}>{sv ? "Alla produkter" : "All products"}</Link>
               <Link className={panelLink} href={`${base}/blade-guide`} onClick={() => setOpen(false)}>{sv ? "Bladguide" : "Blade guide"}</Link>
               <Link className={panelLink} href={`${base}/demo`} onClick={() => setOpen(false)}>{sv ? "Demonstration" : "Demonstration"}</Link>
             </section>
@@ -73,7 +73,7 @@ export function NavLinks() {
                   onClick={() => setOpen(false)}>{label}</Link>
               ))}
             </section>
-            <form action={`${base}/collections`} method="get" className="grid content-start gap-3 rounded-2xl bg-[#FBF8F4] p-5">
+            <form action={localizedPath(lang, "/collections")} method="get" className="grid content-start gap-3 rounded-2xl bg-[#FBF8F4] p-5">
               <label htmlFor="menu-product-search" className="font-bold">{sv ? "Sök i sortimentet" : "Search the catalog"}</label>
               <input id="menu-product-search" name="q" maxLength={100} type="search" className="min-w-0 rounded-full border border-[#D9CFC4] bg-white px-4 py-2"
                 placeholder={sv ? "Produkt eller artikelnummer" : "Product or article number"} />

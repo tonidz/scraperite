@@ -1,5 +1,6 @@
 "use server";
 
+import { newProductId } from "@/i18n/product-slugs";
 import { localizedPath } from "@/i18n/paths";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -92,8 +93,7 @@ export async function saveProduct(lang: string, productId: string, form: FormDat
   if (!productId) {
     const amount = hundredths(field(form, "amount"));
     if (amount === null) redirect(`${path}state=input`);
-    const id = `prod_shop_${randomUUID().replace(/-/g, "")}`;
-    const { error } = await client.rpc("create_storefront_product", {
+    const createProduct = (id: string) => client.rpc("create_storefront_product", {
       p_id: id,
       p_price_id: `price_shop_${randomUUID().replace(/-/g, "")}`,
       p_name: name,
@@ -102,7 +102,16 @@ export async function saveProduct(lang: string, productId: string, form: FormDat
       p_metadata: { sku, series },
       p_amount: amount,
     });
-    redirect(error ? `${path}state=error` : `${adminPath(lang, id)}state=saved`);
+    const primaryId = newProductId(name);
+    if (primaryId) {
+      const { error } = await createProduct(primaryId);
+      if (!error) redirect(`${adminPath(lang, primaryId)}state=saved`);
+      if (error.code !== "23505") redirect(`${path}state=error`);
+    }
+    const fallbackId = newProductId(name, randomUUID().slice(0, 8));
+    if (!fallbackId) redirect(`${path}state=error`);
+    const { error } = await createProduct(fallbackId);
+    redirect(error ? `${path}state=error` : `${adminPath(lang, fallbackId)}state=saved`);
   }
 
   const product = productIdPattern.test(productId) ? await readShopProduct(productId) : null;
