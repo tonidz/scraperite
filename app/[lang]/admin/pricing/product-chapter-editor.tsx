@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { localizedPath } from "@/i18n/paths";
 import type { ValidLocale } from "@/i18n/config";
@@ -33,12 +34,12 @@ export async function ProductChapterEditor({ lang, contentLang, product, openCha
   const productPath = localizedPath(contentLang, `/products/${product.id}`);
 
   return (
-    <section id="produktavsnitt" className="scroll-mt-24 space-y-3 border-t pt-4" aria-labelledby="product-chapters-heading">
+    <section id="produktavsnitt" className="scroll-mt-24 space-y-3" aria-labelledby="product-chapters-heading">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="product-chapters-heading" className="text-lg font-bold">Innehåll på produktsidan</h3>
         <div className="flex flex-wrap items-center gap-3">
           {(["sv", "en"] as const).map(locale => (
-            <Link key={locale} href={`?product=${product.id}&contentLang=${locale}#produktavsnitt`}
+            <Link key={locale} href={`?product=${product.id}&tab=innehall&contentLang=${locale}#produktavsnitt`}
               aria-current={contentLang === locale ? "true" : undefined}
               className={contentLang === locale ? "rounded-full bg-[#1F1B17] px-3 py-1 text-white" : "px-3 py-1 underline"}>
               {locale === "sv" ? "Svenska" : "Engelska"}
@@ -51,10 +52,21 @@ export async function ProductChapterEditor({ lang, contentLang, product, openCha
       {state && messages[state] && <p role="status" className="rounded-xl bg-[#FDEBDD] p-3">{messages[state]}</p>}
       {productChapters.map(({ id, sv }) => {
         const chapter = chapters.find(item => item.chapter === id);
+        const customized = Boolean(chapter?.heading || chapter?.body || chapter?.image_url);
         return (
           <details key={`${product.id}:${contentLang}:${id}:${openChapter ?? ""}`} open={openChapter === id ? true : undefined}
             className="rounded-xl border border-[#ECE4DB] p-4">
-            <summary className="cursor-pointer font-semibold">{sv}</summary>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+              <span><strong className="block">{sv}</strong>
+                <span className="text-sm text-[#5E554D]">{customized ? "Eget innehåll" : "Standardtext visas"}</span>
+              </span>
+              <span className="flex items-center gap-2">
+                <span className={`rounded-full px-2 py-1 text-xs font-bold ${customized ? "bg-[#FFF3E8] text-[#9A3D12]" : "bg-[#F6F3EF] text-[#5E554D]"}`}>
+                  {customized ? "Anpassad" : "Standard"}
+                </span>
+                <ChevronRight className="text-[#7B7067]" size={17} aria-hidden="true" />
+              </span>
+            </summary>
             <form action={saveProductChapter.bind(null, lang, product.id, contentLang, id)} className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="sm:col-span-2">Rubrik
                 <input className={control} name="heading" maxLength={160} defaultValue={chapter?.heading ?? ""} placeholder={defaults[id].heading} />

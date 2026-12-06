@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { getStaffUser } from "@/lib/resellers";
 import { productChapters, type ProductChapterId } from "@/lib/product-chapters";
-import { saveStorefrontImage } from "@/lib/storefront-media";
+import { isImageUrl, saveStorefrontImage } from "@/lib/storefront-media";
 import type { ValidLocale } from "@/i18n/config";
 import { readShopProduct } from "@/lib/shop-catalog";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
@@ -47,7 +47,7 @@ function refreshStorefront(productId?: string) {
 
 export async function saveStock(lang: string, productId: string, form: FormData) {
   const client = await staffClient();
-  const path = adminPath(lang, productId);
+  const path = adminPath(lang, productId) + "tab=lager&";
   const value = field(form, "stock");
   const expected = field(form, "expected_stock");
   if (!productIdPattern.test(productId) || !form.has("stock") || !form.has("expected_stock") ||
@@ -67,32 +67,31 @@ export async function saveStock(lang: string, productId: string, form: FormData)
   redirect(`${path}state=saved`);
 }
 
-function validImage(url: string) {
-  if (/^\/(?!\/)[^\s\\]+$/.test(url)) return true;
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "https:" && !parsed.username && !parsed.password;
-  } catch {
-    return false;
-  }
-}
-
 export async function saveProduct(lang: string, productId: string, form: FormData) {
   const client = await staffClient();
-  const path = adminPath(lang, productId);
+  const path = adminPath(lang, productId) + (productId ? "tab=produkt&" : "product=new&tab=produkt&");
   const name = field(form, "name");
   const description = field(form, "description");
   const sku = field(form, "sku");
   const series = field(form, "series");
   const images = field(form, "images").split(/\r?\n/).map((image) => image.trim()).filter(Boolean);
   if (!name || name.length > 250 || description.length > 12000 || sku.length > 120 || series.length > 120 ||
-      images.length > 8 || images.some((image) => image.length > 2048 || !validImage(image))) {
+      images.length > 8 || images.some((image) => !isImageUrl(image))) {
     redirect(`${path}state=input`);
   }
 
-  if (!productId) {
-    const amount = hundredths(field(form, "amount"));
-    if (amount === null) redirect(`${path}state=input`);
+  const amount = productId ? null : hundredths(field(form, "amount"));
+  const product = productIdPattern.test(productId) ? await readShopProduct(productId) : null;
+  if (productId ? !product : amount === null) redirect(`${path}state=input`);
+
+  const file = form.get("image_file");
+  if (file && typeof file !== "string" && file.size > 0) {
+    if (images.length >= 8) redirect(`${path}state=image_limit`);
+    const url = await saveStorefrontImage(client, form, "image_url", "products", path.slice(0, -1));
+    if (url) images.push(url);
+  }
+
+  if (!product) {
     const createProduct = (id: string) => client.rpc("create_storefront_product", {
       p_id: id,
       p_price_id: `price_shop_${randomUUID().replace(/-/g, "")}`,
@@ -105,17 +104,15 @@ export async function saveProduct(lang: string, productId: string, form: FormDat
     const primaryId = newProductId(name);
     if (primaryId) {
       const { error } = await createProduct(primaryId);
-      if (!error) redirect(`${adminPath(lang, primaryId)}state=saved`);
+      if (!error) redirect(`${adminPath(lang, primaryId)}tab=produkt&state=saved`);
       if (error.code !== "23505") redirect(`${path}state=error`);
     }
     const fallbackId = newProductId(name, randomUUID().slice(0, 8));
     if (!fallbackId) redirect(`${path}state=error`);
     const { error } = await createProduct(fallbackId);
-    redirect(error ? `${path}state=error` : `${adminPath(lang, fallbackId)}state=saved`);
+    redirect(error ? `${path}state=error` : `${adminPath(lang, fallbackId)}tab=produkt&state=saved`);
   }
 
-  const product = productIdPattern.test(productId) ? await readShopProduct(productId) : null;
-  if (!product) redirect(`${path}state=input`);
   const metadata = { ...product.metadata, sku, series };
   const { error } = await client.from("storefront_products").update({
     name, description: description || null, images, metadata, active: form.has("active"),
@@ -133,7 +130,7 @@ export async function saveProductChapter(
   if (!productIdPattern.test(productId) || !["sv", "en"].includes(contentLang) ||
       !productChapters.some(section => section.id === chapter)) redirect(`${base}?state=chapter_input#produkt`);
 
-  const path = `${base}?product=${productId}&contentLang=${contentLang}&chapter=${chapter}`;
+  const path = `${base}?product=${productId}&tab=innehall&contentLang=${contentLang}&chapter=${chapter}`;
   const heading = field(form, "heading");
   const body = field(form, "body");
   const imageAlt = field(form, "image_alt");
@@ -162,7 +159,7 @@ export async function saveProductChapter(
 
 export async function saveProductBrandSelection(lang: string, productId: string, form: FormData) {
   const client = await staffClient();
-  const path = adminPath(lang, productId);
+  const path = adminPath(lang, productId) + "tab=innehall&";
   const brand = field(form, "brand_id");
   if (!productIdPattern.test(productId) || !form.has("brand_id") || (brand && !uuidPattern.test(brand))) {
     redirect(`${path}state=brand#produkt`);
