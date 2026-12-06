@@ -12,6 +12,7 @@ import { ProductPriceForm } from "./product-price-form";
 
 const messages: Record<string, string> = {
   saved: "Prissättningen är sparad.",
+  both: "Fyll i ett av prisfälten.",
   input: "Ange ett giltigt pris eller en rabatt mellan 0 och 100 procent.",
   catalog: "Produkten behöver ett aktivt återförsäljarpris för företagets prisnivå.",
   error: "Prissättningen kunde inte sparas. Försök igen.",
@@ -66,32 +67,46 @@ export default async function ResellerDetail({ params, searchParams }: {
       <div><dt className={styles.muted}>Prisnivå</dt><dd>{account.price_level === "standard" ? "Standard" : account.price_level}</dd></div>
       <div><dt className={styles.muted}>Betalning</dt><dd>{account.invoice_enabled ? "Faktura" : "Faktura ej aktiverad"}</dd></div>
     </dl>
-    <section className="grid gap-3" aria-labelledby="product-prices">
+    <section className={panel} aria-labelledby="product-prices">
       <h2 className="text-xl font-bold" id="product-prices">Produktpriser</h2>
-      <p className={styles.muted}>Fast pris gäller per säljförpackning vid alla antal. Procentrabatten räknas på återförsäljarens katalogpris. Vid mängdrabatt används den högsta procentsatsen.</p>
-      {!productIds.length && <p>Det finns inga produkter i katalogen ännu.</p>}
-      {productIds.map((product) => {
-        const entry = descriptions.get(product);
-        const prices = catalog.get(product) ?? [];
-        const rule = productRules.get(product);
-        const fixed = rule?.fixed_unit_amount_ex_vat ?? null;
-        return <article id={product} key={product} className={`${panel} scroll-mt-6`}>
-          <div className="break-words">
-            <h3 className="font-bold">{productName(product)}</h3>
-            {entry?.sku && <p className={styles.muted}>{entry.sku}</p>}
-          </div>
-          {prices.length ? <ul className={`${styles.muted} grid gap-1 break-words`}>
-            {prices.map((price) => <li key={price.package_sku}>
-              Katalogpris{prices.length > 1 ? ` (${price.package_sku})` : ""} · {formatCurrency(price.base_unit_amount_ex_vat / 100)} exkl. moms
-            </li>)}
-          </ul> : <p className={styles.muted}>Återförsäljarpris saknas. {entry && <Link className="underline"
-            href={localizedPath(lang, `/admin/pricing?product=${product}&tab=priser#catalog-prices`)}>Ange katalogpris</Link>}</p>}
-          {status && query.product === product && <p role={query.state === "saved" ? "status" : "alert"} className="rounded-xl bg-[#FFF3E8] p-3">{status}</p>}
-          {(prices.length > 0 || rule) && <ProductPriceForm key={`${product}:${fixed}:${rule?.discount_bps}`}
-            save={saveResellerProductPrice.bind(null, lang, id, product)} inCatalog={prices.length > 0}
-            initialMode={fixed !== null ? "fixed" : rule ? "percent" : "default"} initialAmount={fixed ?? rule?.discount_bps ?? null} />}
-        </article>;
-      })}
+      <p className={styles.muted} id="product-price-help">
+        Alla belopp är exkl. moms. Fyll i ett fält per produkt. Två tomma fält följer katalogpriset och företagets befintliga rabatter.
+      </p>
+      {productIds.length ? <table role="table" aria-labelledby="product-prices" aria-describedby="product-price-help"
+        className={`${styles.table} block !min-w-0 sm:table`}>
+        <thead role="rowgroup" className="sr-only sm:not-sr-only">
+          <tr role="row">
+            {["Produkt", "Katalogpris", "Rabatt (%)", "Fast pris (kr)", "Spara per produkt"].map((label, index) =>
+              <th key={label} scope="col" role="columnheader" className="!px-3">
+                <span className={index === 4 ? "sr-only" : undefined}>{label}</span>
+              </th>
+            )}
+          </tr>
+        </thead>
+        <tbody role="rowgroup" className="block sm:table-row-group">
+          {productIds.map((product) => {
+            const entry = descriptions.get(product);
+            const prices = catalog.get(product) ?? [];
+            const rule = productRules.get(product);
+            const fixed = rule?.fixed_unit_amount_ex_vat ?? null;
+            const percent = fixed === null ? rule?.discount_bps ?? null : null;
+            const catalogPrice = prices.length ? <ul className={`${styles.muted} grid gap-1`}>
+              {prices.map((price) => <li key={price.package_sku}>
+                <span className="sm:hidden">Katalogpris </span>
+                {formatCurrency(price.base_unit_amount_ex_vat / 100)}{prices.length > 1 ? ` · ${price.package_sku}` : ""}
+              </li>)}
+            </ul> : <p className={styles.muted}>{entry ? <Link className="underline"
+              href={localizedPath(lang, `/admin/pricing?product=${product}&tab=priser#catalog-prices`)}>Ange katalogpris</Link>
+              : "Återförsäljarpris saknas."}</p>;
+
+            return <ProductPriceForm key={`${product}:${percent}:${fixed}`} productId={product}
+              name={productName(product)} sku={entry?.sku} catalogPrice={catalogPrice}
+              save={saveResellerProductPrice.bind(null, lang, id, product)} inCatalog={prices.length > 0}
+              percent={percent} fixed={fixed} status={status && query.product === product
+                ? { message: status, saved: query.state === "saved" } : undefined} />;
+          })}
+        </tbody>
+      </table> : <p>Det finns inga produkter i katalogen ännu.</p>}
     </section>
   </section>;
 }
