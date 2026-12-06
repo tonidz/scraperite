@@ -15,12 +15,16 @@ export async function saveResellerProductPrice(lang: string, id: string, product
   const path = localizedPath(lang, `/admin/resellers/${id}`);
   const result = (state: string) => `${path}?product=${product}&state=${state}#${product}`;
 
-  const mode = form.get("mode");
-  const input = form.get("amount");
-  const amount = typeof input === "string" ? hundredths(input.trim()) : null;
-  if (mode !== "default" && (
-    (mode !== "fixed" && mode !== "percent") || amount === null || (mode === "percent" && amount > 10000)
-  )) redirect(result("input"));
+  const percentField = form.get("percent");
+  const fixedField = form.get("fixed");
+  if (typeof percentField !== "string" || typeof fixedField !== "string") redirect(result("input"));
+
+  const percentText = percentField.trim();
+  const fixedText = fixedField.trim();
+  if (percentText && fixedText) redirect(result("both"));
+  const discount = percentText ? hundredths(percentText) : 0;
+  const fixed = fixedText ? hundredths(fixedText) : null;
+  if (discount === null || discount > 10000 || (fixedText && fixed === null)) redirect(result("input"));
 
   const { data: account, error: accountError } = await database.from("reseller_applications")
     .select("id,price_level").eq("id", id).eq("status", "approved").maybeSingle();
@@ -28,7 +32,7 @@ export async function saveResellerProductPrice(lang: string, id: string, product
   if (!account) notFound();
 
   const rules = database.from("reseller_discount_rules");
-  if (mode === "default") {
+  if (!percentText && !fixedText) {
     const { error } = await rules.delete().eq("application_id", id).eq("stripe_product_id", product).eq("min_quantity", 1);
     redirect(result(error ? "error" : "saved"));
   }
@@ -43,8 +47,8 @@ export async function saveResellerProductPrice(lang: string, id: string, product
     application_id: id,
     stripe_product_id: product,
     min_quantity: 1,
-    discount_bps: mode === "percent" ? amount : 0,
-    fixed_unit_amount_ex_vat: mode === "fixed" ? amount : null,
+    discount_bps: discount,
+    fixed_unit_amount_ex_vat: fixed,
   }, { onConflict: "application_id,stripe_product_id,min_quantity" });
 
   redirect(result(error ? "error" : "saved"));
