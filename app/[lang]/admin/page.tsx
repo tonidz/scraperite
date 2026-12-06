@@ -29,37 +29,47 @@ function comparison(current: number, previous: number) {
   return `${delta > 0 ? "+" : ""}${delta} % mot förra perioden`;
 }
 
-function SalesChart({ daily }: { daily: Day[] }) {
+function SalesChartGraphic({ daily, compact }: { daily: Day[]; compact?: boolean }) {
   const peak = Math.max(10000, ...daily.flatMap(({ retail, wholesale }) => [retail, wholesale]));
   const step = Math.ceil(peak / 40000) * 10000;
   const max = step * 4;
-  const plotWidth = 704;
+  const width = compact ? 320 : 760;
+  const left = compact ? 49 : 52;
+  const right = width - 8;
+  const plotWidth = right - left;
   const column = plotWidth / Math.max(1, daily.length);
   const bar = Math.min(20, column * .34);
   const height = 190;
   const baseline = 208;
-  const labelStep = Math.max(1, Math.ceil(daily.length / 7));
+  const labelStep = Math.max(1, Math.ceil(daily.length / (compact ? 4 : 7)));
 
-  return <>
-    <svg viewBox="0 0 760 240" className={styles.chart} role="img" aria-label="Försäljning per dag för privatkunder och återförsäljare">
+  return (
+    <svg viewBox={`0 0 ${width} 240`} className={`${styles.chart} ${compact ? styles.chartCompact : styles.chartWide}`} role="img" aria-label="Försäljning per dag för privatkunder och återförsäljare">
       {[0, 1, 2, 3, 4].map(tick => {
         const y = baseline - tick * height / 4;
         return <g key={tick}>
-          <line x1="52" x2="756" y1={y} y2={y} stroke="#ece4db" />
-          <text x="45" y={y + 4} textAnchor="end">{tick * step / 100000} tkr</text>
+          <line x1={left} x2={right} y1={y} y2={y} stroke="#ece4db" />
+          <text x={left - 7} y={y + 4} textAnchor="end">{tick * step / 100000} tkr</text>
         </g>;
       })}
       {daily.map(({ day, retail, wholesale }, index) => {
-        const x = 52 + column * (index + .5);
+        const x = left + column * (index + .5);
         const label = shortDate.format(new Date(day));
         return <g key={day}>
-          <title>{label} · Privatkunder {formatMoney(retail)} · Återförsäljare {formatMoney(wholesale)}</title>
+          <title>{`${label} · Privatkunder ${formatMoney(retail)} · Återförsäljare ${formatMoney(wholesale)}`}</title>
           {[retail, wholesale].map((amount, channel) => <rect key={channel} x={channel ? x + 1 : x - bar - 1} y={baseline - height * amount / max}
             width={bar} height={height * amount / max} rx="2" fill={channel ? "#1f1b17" : "#f26b1d"} />)}
           {index % labelStep === 0 && <text x={x} y="231" textAnchor="middle">{label}</text>}
         </g>;
       })}
     </svg>
+  );
+}
+
+function SalesChart({ daily }: { daily: Day[] }) {
+  return <>
+    <SalesChartGraphic daily={daily} />
+    <SalesChartGraphic daily={daily} compact />
     <div className="sr-only">
       <table>
         <caption>Försäljning per dag</caption>
@@ -102,7 +112,7 @@ export default async function AdminPage({ params, searchParams }: {
   return <section className={styles.page}>
     <header className={styles.header}>
       <div><h1>Översikt</h1><p>Så här går det just nu.</p></div>
-      <div className={styles.controls}>
+      <div className={`${styles.controls} ${styles.dashboardControls}`}>
         <form action={base + "/orders"} className={styles.search}>
           <input type="search" name="q" aria-label="Sök order, kund, företag" placeholder="Sök order, kund, företag…" />
         </form>
@@ -117,7 +127,7 @@ export default async function AdminPage({ params, searchParams }: {
       <dt>{label}</dt><dd>{value}</dd><dd>{detail}</dd>
     </div>)}</dl>
     <div className={styles.columns}>
-      <section className={`${styles.panel} ${styles.primary}`}>
+      <section className={`${styles.panel} ${styles.primary} ${styles.chartPanel}`}>
         <div className={styles.panelHead}><h2>Försäljning per dag</h2><div className={styles.legend}>
           <span><i aria-hidden="true" className="bg-[#F26B1D]" />Privatkunder (B2C)</span><span><i aria-hidden="true" className="bg-[#1F1B17]" />Återförsäljare</span>
         </div></div>
@@ -133,8 +143,8 @@ export default async function AdminPage({ params, searchParams }: {
     </div>
     <div className={styles.columns}>
       <section className={`${styles.panel} ${styles.primary}`}>
-        <div className={styles.panelHead}><h2>Senaste order</h2><Link href={base + "/orders"} className="text-sm font-semibold">Alla order →</Link></div>
-        <div className={styles.tableWrap}><table className={styles.table}>
+        <div className={styles.panelHead}><h2 id="latest-orders-heading">Senaste order</h2><Link href={base + "/orders"} className="text-sm font-semibold">Alla order →</Link></div>
+        <div className={styles.tableWrap} role="region" aria-labelledby="latest-orders-heading" tabIndex={0}><table className={styles.table}>
           <thead><tr>{["Order", "Kund", "Typ", "Summa", "Status", "Tid"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
           <tbody>{overview.recent.length ? overview.recent.map(order => <tr key={order.channel + order.id}>
             <td><Link className="font-bold" href={`${base}/orders?order=${order.id}&channel=${order.channel}`}>#{(order.reference?.slice(-8) ?? order.id.slice(0, 8)).toUpperCase()}</Link></td>

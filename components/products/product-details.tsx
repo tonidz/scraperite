@@ -141,7 +141,7 @@ export function ProductDetails({ product, brand, chapters, packages, related, me
           <div className={styles.buyPanel}>
             {brand ? (
               <div className={styles.brandTag}>
-                {brand.logo_url ? <Image src={brand.logo_url} alt={brand.name} width={118} height={48}
+                {brand.logo_url ? <Image src={brand.logo_url} alt={brand.logo_url === "/scraperite-logo.svg" ? "Skraparätt" : brand.name} width={118} height={48}
                   className="h-12 w-[118px] object-contain" unoptimized /> : brand.name}
               </div>
             ) : <Link href={localizedPath(lang)} className={styles.brandTag}><BrandLogo width={118} /></Link>}

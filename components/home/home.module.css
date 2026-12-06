@@ -93,10 +93,6 @@
   background: #394135;
 }
 
-.christmasLights + .heroContent {
-  padding-top: 52px;
-}
-
 @keyframes christmas-twinkle {
   0%, 100% { opacity: 1; }
   50% { opacity: .48; box-shadow: inset 0 -3px 4px rgb(0 0 0 / 14%); }
@@ -620,7 +616,6 @@
   .christmasLights { --wire-depth: 20px; }
   .christmasWire:last-child { display: none; }
   .christmasBulb { width: 9px; height: 16px; }
-  .christmasLights + .heroContent { padding-top: 0; }
 
   .heroPhoto {
     object-position: center;

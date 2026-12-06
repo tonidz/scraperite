@@ -21,7 +21,7 @@ export function BrandLogo({ dark = false, width = 165, className }: {
   return (
     <Image
       src={customLogo ?? (dark ? "/scraperite-logo-dark.svg" : "/scraperite-logo.svg")}
-      alt="ScrapeRite"
+      alt="Skraparätt"
       width={width}
       height={height}
       className={className}
