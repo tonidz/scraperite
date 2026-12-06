@@ -47,7 +47,7 @@
 
 .content { min-width: 0; padding: 32px; }
 .content h1 { font-family: var(--font-bricolage), system-ui, sans-serif; font-size: 36px; font-weight: 800; line-height: 1.12; letter-spacing: -.02em; }
-.page { display: grid; gap: 24px; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .header p { margin-top: 4px; color: #5e554d; }
 .controls, .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -72,9 +72,11 @@
 .panelHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 12px; height: 12px; border-radius: 3px; }
-.chart { width: 100%; color: #5e554d; }
+.chartPanel { position: relative; }
+.chart { display: block; width: 100%; height: auto; color: #5e554d; }
+.chartCompact { display: none; }
 .chart text { font-size: 11px; fill: currentColor; }
-.tableWrap { overflow: auto; }
+.tableWrap { max-width: 100%; overflow-x: auto; }
 .table { width: 100%; min-width: 490px; border-collapse: collapse; text-align: left; font-size: 14px; }
 .table th { color: #5e554d; font-size: 13px; font-weight: 600; }
 .table th, .table td { padding: 12px 8px; }
@@ -93,7 +95,7 @@
 @media (max-width: 960px) {
   .shell { display: block; }
   .sidebar { position: static; height: auto; gap: 12px; padding: 14px 18px; }
-  .nav { display: flex; overflow: auto; }
+  .nav { display: flex; min-width: 0; overflow-x: auto; }
   .nav a { flex: none; }
   .identity { display: none; }
   .content { padding: 22px 18px; }
@@ -103,7 +105,14 @@
   .content { padding: 18px 12px; }
   .panel { padding: 16px; }
   .content h1 { font-size: 30px; }
-  .chart text { font-size: 15px; }
+  .dashboardControls { width: 100%; min-width: 0; }
+  .dashboardControls .search { width: 100%; }
+  .dashboardControls .search input { font-size: 16px; }
+  .dashboardControls .segment a { padding-inline: 10px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi { padding: 12px; overflow-wrap: anywhere; }
+  .chartWide { display: none; }
+  .chartCompact { display: block; }
 }
 
 @media print {
