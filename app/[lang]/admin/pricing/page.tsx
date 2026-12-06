@@ -28,6 +28,7 @@ const messages: Record<string, string> = {
   chapter_input: "Välj ett giltigt produktavsnitt.",
   input: "Kontrollera uppgifterna. En generell mängdrabatt kräver ett minsta antal på två.",
   price: "Kampanjpriset måste vara större än noll och lägre än ordinarie pris.",
+  sale_reference: "Tidigare lägsta pris måste vara ett giltigt belopp som är högre än kampanjpriset.",
   stock_input: "Ange lagersaldot som ett heltal från noll, eller lämna fältet tomt för att stänga av lagerstyrningen.",
   stock_reserved: "Lagersaldot måste täcka det antal som redan är reserverat i kassan.",
   stock_changed: "Lagersaldot har ändrats sedan sidan öppnades. Kontrollera det aktuella saldot och försök igen.",
