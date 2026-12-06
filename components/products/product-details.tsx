@@ -153,6 +153,15 @@ export function ProductDetails({ product, brand, chapters, packages, related, me
                 <div className={styles.price}>
                   <strong>{amounts(currentPackage.amount, currentPackage.currency)}</strong>
                   <span>{sv ? "inkl. moms" : "incl. VAT"}</span>
+                  {currentPackage.saleReferenceAmount !== undefined && (
+                    <>
+                      <span className={styles.campaignBadge}>{sv ? "Kampanjpris" : "Sale price"}</span>
+                      <span className={styles.referencePrice}>
+                        {sv ? "Tidigare lägsta pris" : "Previous lowest price"}{" "}
+                        <s>{amounts(currentPackage.saleReferenceAmount, currentPackage.currency)}</s>
+                      </span>
+                    </>
+                  )}
                 </div>
                 {!soldOut && packages.length > 1 && (
                   <fieldset>
