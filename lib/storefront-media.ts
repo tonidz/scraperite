@@ -21,7 +21,7 @@ function imageType(bytes: Uint8Array) {
   return null;
 }
 
-function isImageUrl(url: string) {
+export function isImageUrl(url: string) {
   if (!url || url.length > 2048) return false;
   if (/^\/(?!\/)[^\s\\?#]+$/.test(url)) return true;
   try {
