@@ -24,7 +24,7 @@ export function AdminNav({ lang }: { lang: string }) {
     <nav className={styles.nav} aria-label="Adminmeny">
       {sections.map(([suffix, label, Icon]) => {
         const route = "/admin" + suffix;
-        return <Link key={route} href={localizedPath(lang, route)} aria-current={path === route ? "page" : undefined}>
+        return <Link key={route} href={localizedPath(lang, route)} aria-current={path === route ? "page" : suffix && path.startsWith(route + "/") ? "location" : undefined}>
           <Icon size={20} aria-hidden="true" /><span>{label}</span>
         </Link>;
       })}
