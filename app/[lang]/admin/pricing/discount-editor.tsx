@@ -12,6 +12,7 @@ export type DiscountRule = {
   stripe_product_id: string | null;
   min_quantity: number;
   discount_bps: number;
+  fixed_unit_amount_ex_vat: number | null;
 };
 
 export function DiscountEditor({ save, selectedProduct, companies, products, editing, standardPrice, cancelHref }: {
@@ -27,10 +28,12 @@ export function DiscountEditor({ save, selectedProduct, companies, products, edi
   const [company, setCompany] = useState(editing?.application_id ?? "");
   const [product, setProduct] = useState(editing?.stripe_product_id ?? "");
   const [quantity, setQuantity] = useState(editing ? String(editing.min_quantity) : "");
-  const [discount, setDiscount] = useState(editing ? moneyInput(editing.discount_bps) : "");
+  const [priceMode, setPriceMode] = useState(editing?.fixed_unit_amount_ex_vat != null ? "fixed" : "percent");
+  const [discount, setDiscount] = useState(editing ? moneyInput(editing.fixed_unit_amount_ex_vat ?? editing.discount_bps) : "");
   const count = Number(quantity);
   const percent = Number(discount.replace(",", "."));
   const customer = type === "customer";
+  const fixed = customer && !!product && priceMode === "fixed";
   const canPreview = standardPrice !== null && !customer && (!product || product === selectedProduct) &&
     Number.isInteger(count) && count >= 2 && count <= 999999 &&
     /^\d{1,3}([.,]\d{1,2})?$/.test(discount) && percent <= 100;
@@ -46,7 +49,10 @@ export function DiscountEditor({ save, selectedProduct, companies, products, edi
         <fieldset>
           <legend className={muted}>Typ</legend>
           <div className="mt-1 flex flex-wrap gap-2">
-            <button type="button" className={choiceStyle} aria-pressed={!customer} onClick={() => setType("volume")}>Mängdrabatt</button>
+            <button type="button" className={choiceStyle} aria-pressed={!customer} onClick={() => {
+              setType("volume");
+              if (fixed) { setPriceMode("percent"); setDiscount(""); }
+            }}>Mängdrabatt</button>
             <button type="button" className={choiceStyle} aria-pressed={customer} onClick={() => setType("customer")}>Kundavtal</button>
           </div>
         </fieldset>
@@ -59,17 +65,29 @@ export function DiscountEditor({ save, selectedProduct, companies, products, edi
           </select>
         </label>
         <label className="sm:col-span-2">Gäller för
-          <select className={control} name="product" value={product} onChange={(event) => setProduct(event.target.value)}>
+          <select className={control} name="product" value={product} onChange={(event) => {
+            setProduct(event.target.value);
+            if (!event.target.value && fixed) { setPriceMode("percent"); setDiscount(""); }
+          }}>
             <option value="">Hela katalogen</option>
             {products.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select>
         </label>
-        <label>Från antal per rad
+        {customer && product && <label>Prissättning
+          <select className={control} name="price_mode" value={priceMode} onChange={(event) => {
+            setPriceMode(event.target.value);
+            setDiscount("");
+          }}>
+            <option value="percent">Procentrabatt</option>
+            <option value="fixed">Fast pris</option>
+          </select>
+        </label>}
+        {fixed ? <input type="hidden" name="minimum" value="1" /> : <label>Från antal per rad
           <input className={control} name="minimum" type="number" min={customer ? 1 : 2} max={999999}
             required placeholder={customer ? "1" : "30"} value={quantity} onChange={(event) => setQuantity(event.target.value)} />
-        </label>
-        <label>Rabatt (%)
-          <input className={control} name="discount" inputMode="decimal" required placeholder="15"
+        </label>}
+        <label>{fixed ? "Fast pris (kr exkl. moms)" : "Rabatt (%)"}
+          <input className={control} name="discount" inputMode="decimal" required placeholder={fixed ? "80" : "15"}
             value={discount} onChange={(event) => setDiscount(event.target.value)} />
         </label>
       </div>

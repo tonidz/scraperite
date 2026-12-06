@@ -27,6 +27,7 @@ const messages: Record<string, string> = {
   brand: "Välj ett varumärke i listan.",
   chapter_input: "Välj ett giltigt produktavsnitt.",
   input: "Kontrollera uppgifterna. En generell mängdrabatt kräver ett minsta antal på två.",
+  reseller_catalog: "Produkten behöver ett aktivt återförsäljarpris för företagets prisnivå.",
   price: "Kampanjpriset måste vara större än noll och lägre än ordinarie pris.",
   sale_reference: "Tidigare lägsta pris måste vara ett giltigt belopp som är högre än kampanjpriset.",
   stock_input: "Ange lagersaldot som ett heltal från noll, eller lämna fältet tomt för att stänga av lagerstyrningen.",

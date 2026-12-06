@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { localizedPath } from "@/i18n/paths";
 import { getStaffUser } from "@/lib/resellers";
@@ -70,12 +71,18 @@ export default async function ResellerReview({ params, searchParams }: {
     </section>
     <section className={styles.panel}>
       <div className={styles.panelHead}><h2>Godkända återförsäljare</h2></div>
-      <div className={styles.tableWrap}><table className={styles.table}>
-        <thead><tr>{["Företag", "Org.nr", "Kontakt", "Prisnivå", "Betalning"].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+      <div className={styles.tableWrap}><table className={`${styles.table} !min-w-0`}>
+        <thead><tr>{["Företag", "Org.nr", "Kontakt", "Prisnivå", "Betalning"].map((label, index) => <th scope="col" key={label} className={index > 0 ? "hidden xl:table-cell" : undefined}>{label}</th>)}</tr></thead>
         <tbody>{approved.length ? approved.map(row => <tr id={row.id} key={row.id}>
-          <td className="font-bold">{row.company_name}</td><td>{row.registration_number}</td><td>{row.contact_name}<br />{row.email}</td>
-          <td><span className={styles.badge}>{row.price_level === "standard" ? "Standard" : row.price_level}</span></td>
-          <td>{row.invoice_enabled ? "Faktura" : "Faktura ej aktiverad"}</td>
+          <td>
+            <Link href={`${path}/${row.id}`} className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4">
+              {row.company_name}<span aria-hidden="true">›</span>
+            </Link>
+            <p className={`${styles.muted} break-all xl:hidden`}>{row.contact_name} · {row.email}</p>
+          </td>
+          <td className="hidden xl:table-cell">{row.registration_number}</td><td className="hidden break-all xl:table-cell">{row.contact_name}<br />{row.email}</td>
+          <td className="hidden xl:table-cell"><span className={styles.badge}>{row.price_level === "standard" ? "Standard" : row.price_level}</span></td>
+          <td className="hidden xl:table-cell">{row.invoice_enabled ? "Faktura" : "Faktura ej aktiverad"}</td>
         </tr>) : <tr><td colSpan={5} className={styles.muted}>Inga godkända återförsäljare att visa.</td></tr>}</tbody>
       </table></div>
     </section>

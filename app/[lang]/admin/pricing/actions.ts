@@ -1,5 +1,6 @@
 "use server";
 
+import { hundredths } from "@/lib/price-input";
 import { newProductId } from "@/i18n/product-slugs";
 import { localizedPath } from "@/i18n/paths";
 import { randomUUID } from "node:crypto";
@@ -19,12 +20,6 @@ const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 function field(form: FormData, name: string) {
   const value = form.get(name);
   return typeof value === "string" ? value.trim() : "";
-}
-
-function hundredths(value: string) {
-  if (!/^\d{1,8}([.,]\d{1,2})?$/.test(value)) return null;
-  const amount = Math.round(Number(value.replace(",", ".")) * 100);
-  return amount <= 2147483647 ? amount : null;
 }
 
 function adminPath(lang: string, product = "") {
@@ -254,20 +249,29 @@ export async function saveDiscount(lang: string, id: string, form: FormData) {
   const company = field(form, "company");
   const product = field(form, "product");
   const quantity = Number(field(form, "minimum"));
-  const discount = hundredths(field(form, "discount"));
+  const fixed = field(form, "price_mode") === "fixed";
+  const amount = hundredths(field(form, "discount"));
   if ((id && !uuidPattern.test(id)) || (company && !uuidPattern.test(company)) || (product && !productIdPattern.test(product)) ||
       !Number.isInteger(quantity) || quantity < 1 || quantity > 999999 || (!company && quantity === 1) ||
-      discount === null || discount > 10000) {
+      amount === null || (fixed ? !company || !product || quantity !== 1 : amount > 10000)) {
     redirect(`${path}state=input`);
   }
   if (company) {
-    const { data, error } = await client.from("reseller_applications").select("id")
+    const { data, error } = await client.from("reseller_applications").select("id,price_level")
       .eq("id", company).eq("status", "approved").maybeSingle();
     if (error) redirect(`${path}state=error`);
     if (!data) redirect(`${path}state=input`);
+    if (fixed) {
+      const { data: price, error: priceError } = await client.rpc("reseller_catalog_for_account", {
+        p_account_id: null, p_price_level: data.price_level,
+      }).eq("stripe_product_id", product).limit(1).maybeSingle();
+      if (priceError) redirect(`${path}state=error`);
+      if (!price) redirect(`${path}state=reseller_catalog#rabatter`);
+    }
   }
   const changes = {
-    application_id: company || null, stripe_product_id: product || null, min_quantity: quantity, discount_bps: discount,
+    application_id: company || null, stripe_product_id: product || null, min_quantity: quantity,
+    discount_bps: fixed ? 0 : amount, fixed_unit_amount_ex_vat: fixed ? amount : null,
   };
   const rules = client.from("reseller_discount_rules");
   const { error } = await (id ? rules.update(changes).eq("id", id)
