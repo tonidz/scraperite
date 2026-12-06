@@ -250,7 +250,7 @@ export function buildScraperiteEmail(mail: Mail): EmailTemplate {
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#FFFFFF;border:1px solid #ECE4DB;border-radius:20px">
 <tr><td style="padding:26px 26px 18px;background:${body.admin ? "#1F1B17" : "#FFFFFF"};color:${headingColor};border-radius:20px 20px 0 0">
-<img src="${escape(logo)}" alt="ScrapeRite" width="182" height="44" style="display:block;max-width:100%;height:auto;color:${headingColor};font-size:24px;font-weight:bold">
+<img src="${escape(logo)}" alt="Skraparätt" width="182" height="44" style="display:block;max-width:100%;height:auto;color:${headingColor};font-size:24px;font-weight:bold">
 <h1 style="font-family:'Bricolage Grotesque',Arial,sans-serif;margin:26px 0 0;font-size:29px;line-height:1.15">${escape(body.heading)}</h1>
 </td></tr><tr><td style="padding:12px 26px 26px">
 ${body.paragraphs.map((paragraph) => `<p style="font-size:16px;line-height:1.6;margin:0 0 16px">${escape(paragraph)}</p>`).join("")}
