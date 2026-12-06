@@ -1,20 +1,22 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { updateSession } from '@/lib/supabase/middleware'
-import { splitLocalePath } from '@/i18n/paths'
+import { internalStorefrontPath, localizedPath, splitLocalePath } from '@/i18n/paths'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   if (/^\/(?:api|auth|_next|\.well-known)(?:\/|$)/.test(pathname)) return updateSession(request)
 
-  const { lang, path, prefixed } = splitLocalePath(pathname)
+  const { lang, path } = splitLocalePath(pathname)
   const destination = request.nextUrl.clone()
-  if (lang === 'sv' && prefixed && (request.method === 'GET' || request.method === 'HEAD')) {
-    destination.pathname = path
+  const canonicalPath = localizedPath(lang, path)
+  if (pathname !== canonicalPath && (request.method === 'GET' || request.method === 'HEAD')) {
+    destination.pathname = canonicalPath
     return NextResponse.redirect(destination, 308)
   }
 
-  if (!prefixed) destination.pathname = path === '/' ? '/sv' : '/sv' + path
-  return updateSession(request, lang, prefixed ? undefined : destination.href)
+  const internalPath = internalStorefrontPath(path)
+  destination.pathname = internalPath === '/' ? `/${lang}` : `/${lang}${internalPath}`
+  return updateSession(request, lang, destination.pathname === pathname ? undefined : destination.href)
 }
 
 export const config = {

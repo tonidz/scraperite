@@ -29,7 +29,7 @@ export function Footer({ dict, lang }: FooterProps) {
   ];
   const groups = [
     { title: sv ? "Handla" : "Shop", links: [
-      [`${base}/collections`, sv ? "Alla produkter" : "All products"],
+      [localizedPath(lang, "/collections"), sv ? "Alla produkter" : "All products"],
       [`${base}/use-cases`, sv ? "Hitta efter yta" : "Find by surface"],
       [`${base}/blade-guide`, sv ? "Bladguide" : "Blade guide"],
     ] },
