@@ -127,7 +127,7 @@ export function PricingPanel({ lang, product, products, companies, rules, editin
           {[
             "Mängdrabatt räknas på antal per orderrad.",
             "Ett produktavtal gäller före kundens katalogavtal.",
-            "Om både kundavtal och mängdrabatt gäller används den högsta rabatten.",
+            "Den högsta procentrabatten används. Ett fast kundpris gäller vid alla antal.",
           ].map((text, index) => <li key={text} className="flex gap-2">
             <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#FDEBDD] font-bold text-[#9A3D12]">{index + 1}</span>{text}
           </li>)}
@@ -140,7 +140,8 @@ export function PricingPanel({ lang, product, products, companies, rules, editin
               <p className={muted}>{rule.stripe_product_id ? productNames.get(rule.stripe_product_id) ?? "Produkt" : "Hela katalogen"}</p>
             </div>
             <span>{rule.min_quantity > 1 ? `${rule.min_quantity}+ st` : "från 1 st"}</span>
-            <strong>−{moneyInput(rule.discount_bps)} %</strong>
+            <strong>{rule.fixed_unit_amount_ex_vat == null ? `−${moneyInput(rule.discount_bps)} %`
+              : `${price(rule.fixed_unit_amount_ex_vat)} exkl. moms`}</strong>
             <Link aria-label="Ändra regel" title="Ändra regel" className="grid size-10 place-items-center rounded-full hover:bg-[#F6F3EF]"
               href={`${selectedHref}&rule=${rule.id}#rabatter`}><Pencil size={16} aria-hidden="true" /></Link>
             <details className="relative">
