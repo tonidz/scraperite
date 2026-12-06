@@ -48,7 +48,7 @@ export default async function ResellerDetail({ params, searchParams }: {
   }
   const productRules = new Map<string, { discount_bps: number; fixed_unit_amount_ex_vat: number | null }>();
   for (const rule of rules.data ?? []) productRules.set(rule.stripe_product_id, rule);
-  const descriptions = new Map(products.map((product) => [product.id, { name: product.name, sku: productSku(product) }]));
+  const descriptions = new Map(products.map((product) => [product.id, product]));
   const productName = (id: string) => descriptions.get(id)?.name ?? catalog.get(id)?.[0].package_sku ?? id;
   const productIds = Array.from(new Set([
     ...Array.from(descriptions.keys()), ...Array.from(catalog.keys()), ...Array.from(productRules.keys()),
@@ -100,7 +100,7 @@ export default async function ResellerDetail({ params, searchParams }: {
               : "Återförsäljarpris saknas."}</p>;
 
             return <ProductPriceForm key={`${product}:${percent}:${fixed}`} productId={product}
-              name={productName(product)} sku={entry?.sku} catalogPrice={catalogPrice}
+              name={productName(product)} sku={productSku(entry)} image={entry?.images[0]} catalogPrice={catalogPrice}
               save={saveResellerProductPrice.bind(null, lang, id, product)} inCatalog={prices.length > 0}
               percent={percent} fixed={fixed} status={status && query.product === product
                 ? { message: status, saved: query.state === "saved" } : undefined} />;

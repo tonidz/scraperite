@@ -1,7 +1,10 @@
 "use client";
 
+import Image from "next/image";
+import { ImageIcon, ZoomIn } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { button, control, moneyInput } from "../../pricing/product-controls";
 import styles from "../../admin.module.css";
 
@@ -13,11 +16,32 @@ function SaveButton({ disabled, product }: { disabled: boolean; product: string 
   </button>;
 }
 
-export function ProductPriceForm({ save, productId, name, sku, catalogPrice, percent, fixed, inCatalog, status }: {
+const thumbnail = "relative grid size-11 shrink-0 place-items-center rounded-lg border border-[#E2D9CF] bg-white";
+
+function ProductImage({ src, name }: { src?: string; name: string }) {
+  if (!src) return <span aria-hidden="true" className={`${thumbnail} text-[#9A8D80]`}><ImageIcon size={16} /></span>;
+
+  return <Dialog>
+    <DialogTrigger asChild>
+      <button type="button" aria-label={`Förstora produktbild för ${name}`}
+        className={`${thumbnail} cursor-zoom-in hover:border-[#A44011] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A44011]`}>
+        <Image src={src} width={44} height={44} loading="lazy" alt="" className="size-full rounded-lg object-contain p-1" />
+        <ZoomIn aria-hidden="true" className="absolute -bottom-1 -right-1 size-4 rounded-full border border-[#E2D9CF] bg-white p-0.5 text-[#5E554D]" />
+      </button>
+    </DialogTrigger>
+    <DialogContent aria-describedby={undefined} className="w-[calc(100%-2rem)] max-w-[440px] rounded-2xl bg-white">
+      <DialogTitle className="break-words pr-8 leading-tight">{name}</DialogTitle>
+      <Image src={src} width={392} height={392} alt={name} className="mx-auto h-auto max-h-[55dvh] w-full object-contain" />
+    </DialogContent>
+  </Dialog>;
+}
+
+export function ProductPriceForm({ save, productId, name, sku, image, catalogPrice, percent, fixed, inCatalog, status }: {
   save: (form: FormData) => Promise<void>;
   productId: string;
   name: string;
   sku?: string;
+  image?: string;
   catalogPrice: ReactNode;
   percent: number | null;
   fixed: number | null;
@@ -38,8 +62,13 @@ export function ProductPriceForm({ save, productId, name, sku, catalogPrice, per
 
   return <tr id={productId} role="row" className="grid min-w-0 scroll-mt-6 grid-cols-2 gap-3 p-3 sm:table-row sm:p-0">
     <th scope="row" role="rowheader" className="col-span-2 !p-0 text-left [overflow-wrap:anywhere] sm:!p-3">
-      <strong className="block">{name}</strong>
-      {sku && <span className={`${styles.muted} block font-normal`}>{sku}</span>}
+      <div className="flex items-center gap-3">
+        <ProductImage src={image} name={name} />
+        <div className="min-w-0">
+          <strong className="block">{name}</strong>
+          {sku && <span className={`${styles.muted} block font-normal`}>{sku}</span>}
+        </div>
+      </div>
     </th>
     <td role="cell" className="col-span-2 !p-0 [overflow-wrap:anywhere] sm:!p-3">{catalogPrice}</td>
     <td role="cell" className="min-w-0 !p-0 sm:w-[18%] sm:!p-3">
