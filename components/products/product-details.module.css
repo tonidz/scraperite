@@ -232,6 +232,21 @@
   color: var(--mute);
 }
 
+.price .campaignBadge {
+  align-self: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fdebdd;
+  color: #983a09;
+  font-size: .8125rem;
+  font-weight: 700;
+}
+
+.referencePrice {
+  flex-basis: 100%;
+  font-size: .875rem;
+}
+
 .buyPanel legend {
   margin-bottom: 8px;
   font-weight: 700;

@@ -7,6 +7,7 @@ export type ShopPackage = {
   label: string | null;
   unit_amount: number;
   sale_amount: number | null;
+  sale_reference_amount?: number | null;
   tax_behavior: "inclusive" | "exclusive" | null;
   active: boolean;
 };

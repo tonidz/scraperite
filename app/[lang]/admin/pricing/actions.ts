@@ -41,7 +41,10 @@ function refreshStorefront(productId?: string) {
   for (const locale of ["sv", "en"]) {
     revalidatePath(`/${locale}`);
     revalidatePath(`/${locale}/collections`);
-    if (productId) revalidatePath(`/${locale}/products/${productId}`);
+    if (productId) {
+      revalidatePath(`/${locale}/products/${productId}`);
+      revalidatePath(localizedPath(locale, `/products/${productId}`));
+    }
   }
 }
 
@@ -178,7 +181,8 @@ export async function savePublicPrice(lang: string, productId: string, priceId: 
   const client = await staffClient();
   const path = adminPath(lang, productId);
   const product = productIdPattern.test(productId) ? await readShopProduct(productId) : null;
-  if (!product || !priceIdPattern.test(priceId) || !product.packages.some((pack) => pack.id === priceId)) {
+  const pack = product?.packages.find((option) => option.id === priceId);
+  if (!product || !pack || !priceIdPattern.test(priceId)) {
     redirect(`${path}state=input`);
   }
 
@@ -190,9 +194,16 @@ export async function savePublicPrice(lang: string, productId: string, priceId: 
   if (amount === null || (saleText && (sale === null || sale <= 0 || sale >= amount))) {
     redirect(`${path}state=price`);
   }
+  const referenceText = field(form, "sale_reference");
+  const reference = sale === null ? null : referenceText ? hundredths(referenceText)
+    : !form.has("sale_reference") && sale === pack.sale_amount ? pack.sale_reference_amount ?? null : null;
+  if (sale !== null && referenceText && (reference === null || reference <= sale)) {
+    redirect(`${path}state=sale_reference`);
+  }
+
   const { error } = await client.from("storefront_packages")
     .update({
-      unit_amount: amount, sale_amount: sale, label: label || null,
+      unit_amount: amount, sale_amount: sale, sale_reference_amount: reference, label: label || null,
       active: product.default_price_id === priceId || form.has("active"),
     })
     .eq("product_id", productId).eq("id", priceId);

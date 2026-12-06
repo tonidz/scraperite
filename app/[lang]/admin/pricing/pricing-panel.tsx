@@ -53,15 +53,21 @@ export function PricingPanel({ lang, product, products, companies, rules, editin
           <h2 className="text-lg font-bold" id="public-prices">Publika priser</h2>
           <p className={muted}>Webbshoppen</p>
         </div>
-        <p className={muted}>Lämna kampanjpriset tomt för att ta ordinarie pris i kassan.</p>
+        <p className={muted}>Ange det lägsta priset som förpackningen haft under de 30 dagarna före sänkningen, eller sedan säljstart om perioden är kortare. Det priset visas överstruket på produktsidan. Lämna kampanjpriset tomt för att avsluta kampanjen.</p>
         {product.packages.length === 0 && <p>Produkten har ingen förpackning med pris ännu.</p>}
-        {product.packages.map((pack) => <form key={`${pack.id}:${pack.unit_amount}:${pack.sale_amount}:${pack.label}:${pack.active}`} action={savePublicPrice.bind(null, lang, product.id, pack.id)}
-          className="grid items-end gap-3 rounded-2xl border border-[#ECE4DB] p-3 sm:grid-cols-2 min-[1500px]:grid-cols-[2fr_1fr_1fr_auto]">
+        {product.packages.map((pack) => <form key={`${pack.id}:${pack.unit_amount}:${pack.sale_amount}:${pack.sale_reference_amount}:${pack.label}:${pack.active}`} action={savePublicPrice.bind(null, lang, product.id, pack.id)}
+          className="grid items-end gap-3 rounded-2xl border border-[#ECE4DB] p-3 sm:grid-cols-2">
           <label>Förpackning<input name="label" className={control} maxLength={120} defaultValue={pack.label ?? ""}
             placeholder={pack.id === product.default_price_id ? "Ordinarie förpackning" : undefined} /></label>
           <label>Ordinarie pris (kr)<input name="amount" className={control} inputMode="decimal" required defaultValue={moneyInput(pack.unit_amount)} /></label>
           <label>Kampanjpris (kr)<input name="sale" className={control} inputMode="decimal" placeholder="Tomt = ordinarie" defaultValue={pack.sale_amount === null ? "" : moneyInput(pack.sale_amount)} /></label>
-          <div className="grid gap-2">
+          <label>Tidigare lägsta pris (kr)
+            <input name="sale_reference" className={control} inputMode="decimal"
+              defaultValue={pack.sale_reference_amount == null ? "" : moneyInput(pack.sale_reference_amount)} />
+          </label>
+          {pack.sale_amount !== null && pack.sale_reference_amount == null &&
+            <p className={`${muted} sm:col-span-2`}>Ange tidigare lägsta pris för att visa kampanjmärkningen på produktsidan.</p>}
+          <div className="grid gap-2 sm:col-span-2 sm:justify-end">
             {pack.id !== product.default_price_id && <label className="text-sm"><input name="active" type="checkbox" defaultChecked={pack.active} /> Tillgänglig</label>}
             <button className={button}>Spara pris</button>
           </div>
