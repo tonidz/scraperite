@@ -61,6 +61,20 @@ export async function saveHomeCopy(lang: string, editingLanguage: ValidLocale, f
   redirect(`${returnUrl}&state=saved`);
 }
 
+export async function setChristmasLights(lang: string, editingLanguage: ValidLocale, enabled: boolean) {
+  const client = await staffClient();
+  if (typeof enabled !== "boolean") notFound();
+
+  const returnUrl = settingsUrl(lang, "home", { language: locale(editingLanguage) });
+  const { error } = await client.from("storefront_site_settings")
+    .update({ christmas_lights_enabled: enabled }).eq("id", true).select("id").single();
+  if (error) redirect(`${returnUrl}&state=error`);
+
+  revalidatePath("/");
+  revalidatePath("/[lang]", "page");
+  redirect(`${returnUrl}&state=saved`);
+}
+
 export async function saveFeaturedProducts(lang: string, form: FormData) {
   const client = await staffClient();
   const returnUrl = settingsUrl(lang, "home", { language: locale(value(form, "language")) });

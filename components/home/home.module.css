@@ -51,6 +51,57 @@
   gap: 32px;
 }
 
+.christmasLights {
+  --wire-depth: 28px;
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  inset-inline: -1%;
+  display: flex;
+  pointer-events: none;
+}
+
+.christmasWire {
+  position: relative;
+  flex: 1 1 0;
+  height: var(--wire-depth);
+  border: 2px solid #394135;
+  border-top: 0;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+.christmasBulb {
+  position: absolute;
+  top: calc(var(--wire-depth) * var(--bulb-drop) - 3px);
+  width: 11px;
+  height: 19px;
+  border-radius: 42% 42% 54% 54%;
+  background: radial-gradient(ellipse at 38% 30%, rgb(255 255 255 / 79%), transparent 63%), var(--bulb-color);
+  box-shadow: 0 0 12px var(--bulb-color), inset 0 -3px 4px rgb(0 0 0 / 14%);
+  transform: translateX(-50%) rotate(var(--bulb-angle));
+  transform-origin: center top;
+  animation: christmas-twinkle 2.2s ease-in-out var(--bulb-delay) 2;
+}
+
+.christmasBulb::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  inset-inline: 1px;
+  height: 6px;
+  border-radius: 2px 2px 1px 1px;
+  background: #394135;
+}
+
+.christmasLights + .heroContent {
+  padding-top: 52px;
+}
+
+@keyframes christmas-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .48; box-shadow: inset 0 -3px 4px rgb(0 0 0 / 14%); }
+}
+
 .glass {
   display: grid;
   align-items: center;
@@ -566,6 +617,11 @@
     height: 300px;
   }
 
+  .christmasLights { --wire-depth: 20px; }
+  .christmasWire:last-child { display: none; }
+  .christmasBulb { width: 9px; height: 16px; }
+  .christmasLights + .heroContent { padding-top: 0; }
+
   .heroPhoto {
     object-position: center;
   }
@@ -883,6 +939,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .christmasBulb { animation: none; }
+
   .heroCopy {
     transform: none;
     opacity: 1;

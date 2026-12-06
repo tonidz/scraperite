@@ -11,6 +11,7 @@ export type SiteSettings = {
   logo_url: string | null;
   logo_dark_url: string | null;
   hero_image_url: string | null;
+  christmas_lights_enabled: boolean;
   featured_count: number;
   featured_product_ids: string[];
 };
@@ -46,9 +47,11 @@ type PageSeo = Record<keyof typeof seoLimits, string | null> & { og_image_url: s
 
 export const readSiteSettings = cache(async (): Promise<SiteSettings> => {
   const { data, error } = await getSupabaseAdmin().from("storefront_site_settings")
-    .select("logo_url,logo_dark_url,hero_image_url,featured_count,featured_product_ids").eq("id", true).single();
+    .select().eq("id", true).single();
   if (error || !data) throw new Error("Could not read the storefront settings");
-  return data as SiteSettings;
+  const { logo_url, logo_dark_url, hero_image_url, featured_count, featured_product_ids } = data;
+  return { logo_url, logo_dark_url, hero_image_url, featured_count, featured_product_ids,
+    christmas_lights_enabled: data.christmas_lights_enabled === true };
 });
 
 export const readHomeCopy = cache(async (lang: ValidLocale): Promise<HomeCopy> => {

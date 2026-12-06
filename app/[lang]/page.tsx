@@ -2,6 +2,7 @@ import { localizedPath } from "@/i18n/paths";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDownRight, ArrowRight, Bug, Check, Droplet, Flame, Paintbrush, Sticker } from "lucide-react";
+import { ChristmasLights } from "@/components/home/christmas-lights";
 import { HomeHero, HomeTips } from "@/components/home/home-motion";
 import { HomeProductGrid, MobileFeaturedProduct, ProductFan } from "@/components/home/home-products";
 import styles from "@/components/home/home.module.css";
@@ -56,6 +57,7 @@ export default async function HomePage({ params: routeParams }: { params: Promis
         <div className={styles.heroBackdrop}>
           <Image src={settings.hero_image_url ?? DEFAULT_HERO_IMAGE} alt="" fill priority unoptimized sizes="100vw" className={styles.heroPhoto} />
         </div>
+        {settings.christmas_lights_enabled && <ChristmasLights />}
         <div className={`${styles.content} ${styles.heroContent}`}>
           <div className={styles.glass}>
             <div className={styles.heroCopy}>

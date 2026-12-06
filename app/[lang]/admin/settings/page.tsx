@@ -11,7 +11,7 @@ import {
 } from "@/lib/site-settings";
 import { getStaticSeoDefaults, isStaticSeoPath, productSeoDefaults, publicPageUrl, staticSeoPages } from "@/lib/storefront-seo";
 import { getProducts } from "@/lib/stripe/products";
-import { saveFeaturedProducts, saveHomeCopy, savePageSeo, saveSiteAsset } from "./actions";
+import { saveFeaturedProducts, saveHomeCopy, savePageSeo, saveSiteAsset, setChristmasLights } from "./actions";
 import { FeaturedProductsFields } from "./featured-products-fields";
 
 const control = "mt-1 block w-full rounded-lg border border-[#D5C9BE] bg-white px-3 py-2";
@@ -107,6 +107,22 @@ export default async function SettingsPage({ params: routeParams, searchParams: 
         </div>}
 
         {tab === "home" && copy && <>
+          <section aria-labelledby="christmas-lights-heading" className={panel}>
+            <form action={setChristmasLights.bind(null, lang, language, !settings.christmas_lights_enabled)}
+              className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="christmas-lights-heading" className="text-xl font-bold">Jullampor i hero</h2>
+              <button type="submit" role="switch" aria-checked={settings.christmas_lights_enabled}
+                className="inline-flex min-h-11 items-center gap-3 rounded-full border border-[#E2D9CF] bg-white px-4 py-2 font-semibold">
+                <span>Aktivera jul</span>
+                <span aria-hidden="true" className={settings.christmas_lights_enabled
+                  ? "rounded-full bg-[#1F1B17] px-3 py-1 text-sm text-white"
+                  : "rounded-full bg-[#F6F3EF] px-3 py-1 text-sm text-[#5E554D]"}>
+                  {settings.christmas_lights_enabled ? "På" : "Av"}
+                </span>
+              </button>
+            </form>
+          </section>
+
           <SiteAssetEditor title="Bakgrundsbild i hero" url={settings.hero_image_url} wide
             current={settings.hero_image_url ?? DEFAULT_HERO_IMAGE} language={language}
             action={saveSiteAsset.bind(null, lang, "hero_image_url")} />
