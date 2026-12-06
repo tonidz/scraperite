@@ -36,6 +36,7 @@ export interface Product {
 export interface ProductPackage {
   id: string;
   amount: number;
+  saleReferenceAmount?: number;
   currency: string;
   label: string | null;
   taxBehavior?: "inclusive" | "exclusive";
@@ -76,6 +77,9 @@ export const getProductPackages = cache(async (product: StripeProduct): Promise<
     .map((pack) => ({
       id: pack.id,
       amount: shopPackageAmount(pack),
+      saleReferenceAmount: pack.sale_amount !== null &&
+        typeof pack.sale_reference_amount === "number" && pack.sale_reference_amount > pack.sale_amount
+        ? pack.sale_reference_amount : undefined,
       currency: CURRENCY.toLowerCase(),
       label: pack.label,
     }));
