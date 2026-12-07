@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { localePrefix, localizedPath } from "@/i18n/paths";
 import { BrandLogo } from "@/components/brand-logo";
@@ -58,7 +59,28 @@ export function Footer({ dict, lang }: FooterProps) {
     group.links.map(([href, label]) => <li key={href}><Link className={linkStyle} href={href}>{label}</Link></li>);
   const brandLink = <Link href={localizedPath(lang)} className="block w-fit"><BrandLogo dark width={182} /></Link>;
   const copyright = `© ${new Date().getFullYear()} ${company.name}`;
-  const stripe = sv ? "Säker kortbetalning via Stripe" : "Secure card payments with Stripe";
+  const deliveryAndPayment = (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <span>{sv ? "Vi skickar med" : "We ship with"}</span>
+        <span className="inline-flex h-8 items-center rounded bg-white px-2">
+          <Image src="/footer/postnord.jpg" alt="PostNord" width={80} height={15} />
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={sv ? "Betalning" : "Payment"}>
+        <a href="https://stripe.com" className="rounded focus-visible:outline focus-visible:outline-offset-2">
+          <Image src="/footer/stripe.svg" alt={sv ? "Betalning via Stripe" : "Powered by Stripe"}
+            width={141} height={32} />
+        </a>
+        <Image src="/footer/apple-pay.svg" alt="Apple Pay" width={50} height={32} />
+        <Image src="/klarna.svg" alt="Klarna" width={44} height={44} />
+        <span className="flex h-8 items-center gap-2 rounded bg-white px-2">
+          <Image src="/visa.svg" alt="Visa" width={28} height={28} />
+          <Image src="/mastercard.svg" alt="Mastercard" width={28} height={28} />
+        </span>
+      </div>
+    </div>
+  );
 
   return (
     <footer id="kontakt" className={`${bricolage.variable} scroll-mt-20 bg-[#1F1B17] text-[#F4EEE8]`}>
@@ -87,7 +109,7 @@ export function Footer({ dict, lang }: FooterProps) {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-[#4A423B] py-5 text-sm">
-          <span>{stripe}</span>
+          {deliveryAndPayment}
           <div className="flex items-center gap-4">
             <a href={socialLinks.instagram} aria-label="ScrapeRite på Instagram" className={linkStyle}><Instagram aria-hidden="true" size={20} /></a>
             <a href={socialLinks.youtube} aria-label="ScrapeRite på YouTube" className={linkStyle}><Youtube aria-hidden="true" size={22} /></a>
@@ -120,7 +142,8 @@ export function Footer({ dict, lang }: FooterProps) {
             <ul>{policyLinks}</ul>
           </details>
         </div>
-        <p className={styles.copyright}>{copyright} · {stripe}</p>
+        <div className="text-sm">{deliveryAndPayment}</div>
+        <p className={styles.copyright}>{copyright}</p>
       </div>
     </footer>
   );

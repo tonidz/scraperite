@@ -1,5 +1,6 @@
 "use server";
 
+import { packageMeasurementFields, parsePackageMeasurement } from "@/lib/product-package-measurements";
 import { hundredths } from "@/lib/price-input";
 import { newProductId } from "@/i18n/product-slugs";
 import { localizedPath } from "@/i18n/paths";
@@ -73,6 +74,15 @@ export async function saveProduct(lang: string, productId: string, form: FormDat
   const description = field(form, "description");
   const sku = field(form, "sku");
   const series = field(form, "series");
+  const measurements: Record<string, string> = {};
+  for (const [key] of packageMeasurementFields) {
+    if (!form.has(key)) continue;
+    const value = field(form, key);
+    const amount = parsePackageMeasurement(value);
+    if (value && amount === null) redirect(`${path}state=measurements`);
+    measurements[key] = amount === null ? "" : String(amount);
+  }
+
   const images = field(form, "images").split(/\r?\n/).map((image) => image.trim()).filter(Boolean);
   if (!name || name.length > 250 || description.length > 12000 || sku.length > 120 || series.length > 120 ||
       images.length > 8 || images.some((image) => !isImageUrl(image))) {
@@ -97,7 +107,7 @@ export async function saveProduct(lang: string, productId: string, form: FormDat
       p_name: name,
       p_description: description || null,
       p_images: images,
-      p_metadata: { sku, series },
+      p_metadata: { sku, series, ...measurements },
       p_amount: amount,
     });
     const primaryId = newProductId(name);
@@ -112,7 +122,7 @@ export async function saveProduct(lang: string, productId: string, form: FormDat
     redirect(error ? `${path}state=error` : `${adminPath(lang, fallbackId)}tab=produkt&state=saved`);
   }
 
-  const metadata = { ...product.metadata, sku, series };
+  const metadata = { ...product.metadata, sku, series, ...measurements };
   const { error } = await client.from("storefront_products").update({
     name, description: description || null, images, metadata, active: form.has("active"),
   }).eq("id", productId);

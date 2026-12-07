@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, ImageIcon } from "lucide-react";
 import { notFound } from "next/navigation";
 import { localizedPath } from "@/i18n/paths";
+import { packageMeasurementFields, readProductPackageMeasurements } from "@/lib/product-package-measurements";
 import { listProductBrands } from "@/lib/product-brands";
 import { getStaffUser } from "@/lib/resellers";
 import { availableStock, listShopProducts, type ShopProduct } from "@/lib/shop-catalog";
@@ -30,6 +31,7 @@ const messages: Record<string, string> = {
   reseller_catalog: "Produkten behöver ett aktivt återförsäljarpris för företagets prisnivå.",
   price: "Kampanjpriset måste vara större än noll och lägre än ordinarie pris.",
   sale_reference: "Tidigare lägsta pris måste vara ett giltigt belopp som är högre än kampanjpriset.",
+  measurements: "Ange positiva mått i millimeter och vikt i gram, med högst två decimaler.",
   stock_input: "Ange lagersaldot som ett heltal från noll, eller lämna fältet tomt för att stänga av lagerstyrningen.",
   stock_reserved: "Lagersaldot måste täcka det antal som redan är reserverat i kassan.",
   stock_changed: "Lagersaldot har ändrats sedan sidan öppnades. Kontrollera det aktuella saldot och försök igen.",
@@ -49,6 +51,8 @@ function Thumbnail({ src, size }: { src?: string; size: number }) {
 }
 
 function ProductForm({ lang, product }: { lang: string; product?: ShopProduct }) {
+  const { length, width, height, weight } = readProductPackageMeasurements(product);
+  const values = [length, width, height, weight];
   return (
     <form action={saveProduct.bind(null, lang, product?.id ?? "")} className={`${panel} !space-y-0 grid gap-4 sm:grid-cols-2`}>
       <label>Namn<input name="name" className={control} required maxLength={250} defaultValue={product?.name} /></label>
@@ -59,6 +63,16 @@ function ProductForm({ lang, product }: { lang: string; product?: ShopProduct })
       <label className="sm:col-span-2">Beskrivning
         <textarea name="description" rows={3} className={control} maxLength={12000} defaultValue={product?.description ?? ""} />
       </label>
+      <fieldset className="min-w-0 space-y-2 sm:col-span-2">
+        <legend className="font-semibold">Produktförpackning</legend>
+        <p className={muted}>Mät och väg den förpackning kunden köper, inklusive innehållet.</p>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {packageMeasurementFields.map(([key, label], index) => <label key={key}>{label}
+            <input name={key} className={control} inputMode="decimal" maxLength={9}
+              defaultValue={String(values[index] ?? "").replace(".", ",")} />
+          </label>)}
+        </div>
+      </fieldset>
       <fieldset className="min-w-0 space-y-3 sm:col-span-2">
         <legend className="font-semibold">Bilder</legend>
         {!!product?.images.length && <div className="flex flex-wrap gap-2">
