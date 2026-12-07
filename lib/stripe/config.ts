@@ -1,6 +1,5 @@
 export const CURRENCY = "SEK";
 export const FREE_SHIPPING_THRESHOLD = 100000;
-export const RESELLER_MINIMUM_SHIPPING_AMOUNT = 6900;
 
 export function qualifiesForFreeShipping(subtotal: number) {
   return subtotal >= FREE_SHIPPING_THRESHOLD;

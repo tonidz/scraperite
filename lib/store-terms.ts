@@ -1,12 +1,11 @@
 import { company, companyAddress } from "./company";
-import { formatCurrency, FREE_SHIPPING_THRESHOLD, RESELLER_MINIMUM_SHIPPING_AMOUNT, SHIPPING_OPTIONS } from "./stripe/config";
+import { formatCurrency, FREE_SHIPPING_THRESHOLD, SHIPPING_OPTIONS } from "./stripe/config";
 import type { ValidLocale } from "@/i18n/config";
 
 export type PolicySection = { heading: string; paragraphs: string[] };
 
 const shipping = formatCurrency(SHIPPING_OPTIONS[0].amount / 100);
 const freeShipping = formatCurrency(FREE_SHIPPING_THRESHOLD / 100);
-const companyShipping = formatCurrency(RESELLER_MINIMUM_SHIPPING_AMOUNT / 100);
 
 type PurchaseSection = PolicySection & {
   topic: "purchase-terms" | "returns" | "complaints" | "disputes";
@@ -38,7 +37,7 @@ export function purchaseTerms(lang: ValidLocale): PurchaseSection[] {
       "Contact us first so we can try to resolve your complaint. If we cannot agree, you can contact Sweden’s National Board for Consumer Disputes (ARN), Box 174, 101 23 Stockholm, www.arn.se, or take the case to court. These terms preserve your mandatory consumer rights.",
     ] },
     { topic: "purchase-terms", heading: "Business and reseller orders", paragraphs: [
-      `The reseller portal displays prices excluding VAT. Business orders are invoiced. Shipping starts at ${companyShipping}. The final charge depends on the shipment and is added to the invoice. The parties’ agreed terms govern business orders. The consumer right to withdraw applies to consumer purchases.`,
+      "The reseller portal displays prices excluding VAT. Business orders are invoiced. Shipping is added to the invoice. The parties’ agreed terms govern business orders. The consumer right to withdraw applies to consumer purchases.",
     ] },
   ] : [
     { topic: "purchase-terms", heading: "Säljare och kontakt", paragraphs: [
@@ -65,7 +64,7 @@ export function purchaseTerms(lang: ValidLocale): PurchaseSection[] {
       "Kontakta oss först så att vi får möjlighet att lösa frågan. Om vi inte kommer överens kan du vända dig till Allmänna reklamationsnämnden (ARN), Box 174, 101 23 Stockholm, www.arn.se, eller till domstol. Dina tvingande konsumenträttigheter gäller.",
     ] },
     { topic: "purchase-terms", heading: "Företag och återförsäljare", paragraphs: [
-      `I återförsäljarportalen visas priser exklusive moms. Företagsorder betalas mot faktura. Frakten börjar på ${companyShipping}. Slutbeloppet beror på försändelsen och tas upp på fakturan. Företagsköp omfattas av avtalade villkor. Konsumentens ångerrätt gäller vid privatköp.`,
+      "I återförsäljarportalen visas priser exklusive moms. Företagsorder betalas mot faktura. Frakt tillkommer på fakturan. Företagsköp omfattas av avtalade villkor. Konsumentens ångerrätt gäller vid privatköp.",
     ] },
   ];
 }

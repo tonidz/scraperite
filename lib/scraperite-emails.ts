@@ -1,6 +1,5 @@
 import type { EmailTemplate } from "@/types/email";
 import type { ValidLocale } from "@/i18n/config";
-import { RESELLER_MINIMUM_SHIPPING_AMOUNT } from "@/lib/stripe/config";
 import { company, companyAddress } from "@/lib/company";
 import { purchaseTerms, withdrawalFormText, type PolicySection } from "@/lib/store-terms";
 
@@ -154,8 +153,7 @@ function content(mail: Mail): Content {
         heading: l(`Orderbekräftelse #${order.reference}`, `Order confirmation #${order.reference}`),
         paragraphs: [l(`Vi har tagit emot beställningen från ${mail.company}. Betalning sker mot faktura.`,
           `We’ve received the order from ${mail.company}. Payment is by invoice.`),
-          l(`Frakt från ${money(RESELLER_MINIMUM_SHIPPING_AMOUNT, order.currency, sv)}. Beloppet beror på försändelsens storlek och läggs på fakturan.`,
-            `Shipping from ${money(RESELLER_MINIMUM_SHIPPING_AMOUNT, order.currency, sv)}. The charge depends on shipment size and is added to the invoice.`)],
+          l("Frakt tillkommer på fakturan.", "Shipping is added to the invoice.")],
         details: [
           [l("Er referens", "Your PO reference"), mail.purchaseOrder || "–"],
           ...(mail.level && mail.level !== "standard" ? [[l("Prisnivå", "Pricing tier"), mail.level] as [string, string]] : []),
