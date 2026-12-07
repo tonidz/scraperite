@@ -1,7 +1,7 @@
 import { localizedPath } from "@/i18n/paths";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, Bug, Check, Droplet, Flame, Paintbrush, Sticker } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { ChristmasLights } from "@/components/home/christmas-lights";
 import { HomeHero, HomeTips } from "@/components/home/home-motion";
 import { HomeProductGrid, MobileFeaturedProduct, ProductFan } from "@/components/home/home-products";
@@ -22,11 +22,11 @@ export function generateStaticParams() {
 }
 
 const tips = [
-  { icon: Sticker, sv: "Klistermärken", en: "Stickers" },
-  { icon: Droplet, sv: "Kåda", en: "Tree sap" },
-  { icon: Bug, sv: "Insekter", en: "Insects" },
-  { icon: Paintbrush, sv: "Färgstänk", en: "Paint splashes" },
-  { icon: Flame, sv: "Fastbränt", en: "Burnt-on residue" },
+  { path: "M4 4h12l4 4v12H4z M16 4v4h4", sv: "Klistermärken", en: "Stickers" },
+  { path: "M12 3c3 4.5 6 7.6 6 11a6 6 0 01-12 0c0-3.4 3-6.5 6-11z", sv: "Kåda", en: "Tree sap" },
+  { path: "M9 7a3 3 0 016 0 M8 9h8v6a4 4 0 01-8 0z M12 9v10 M4 12h4 M16 12h4 M5 18l3-2 M19 18l-3-2 M6 6l2 2 M18 6l-2 2", sv: "Insekter", en: "Insects" },
+  { path: "M18 3l3 3-9 9-3-3z M9 12l-3 3c-1.5 1.5-1 4-3 5 3 1 6 .5 7-2l2-3", sv: "Färgstänk", en: "Paint splashes" },
+  { path: "M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-4 2.5-5 .5 2 1.5 3 2.5 3 0-3-1-5 0-8z", sv: "Fastbränt", en: "Burnt-on residue" },
 ];
 
 const uses = [
@@ -87,10 +87,23 @@ export default async function HomePage({ params: routeParams }: { params: Promis
 
       <HomeTips>
         <div className={`${styles.content} ${styles.tips}`}>
-          <h2>{sv ? "Tips för användning" : "What you can remove"} <ArrowDownRight className={styles.mobileOnly} size={19} aria-hidden="true" /></h2>
-          <ul>
-            {tips.map(({ icon: Icon, ...label }) => (
-              <li key={label.en}><span><Icon size={18} aria-hidden="true" /></span>{label[lang]}</li>
+          <h2>
+            {sv ? "Tips för användning" : "What you can remove"}
+            <svg className={styles.desktopOnly} width="34" height="18" viewBox="0 0 34 18" fill="none" stroke="currentColor"
+              strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2 12c8-8 18-9 28-4M24 3l6 5-7 3" />
+            </svg>
+            <span className={styles.mobileOnly} aria-hidden="true">↘</span>
+          </h2>
+          <ul role="list">
+            {tips.map(({ path, ...label }) => (
+              <li key={label.en}>
+                <span aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                    strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>
+                </span>
+                {label[lang]}
+              </li>
             ))}
           </ul>
         </div>
