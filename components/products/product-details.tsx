@@ -8,6 +8,7 @@ import { CreditCard, Store, Truck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
 import type { ValidLocale } from "@/i18n/config";
+import { readProductPackageMeasurements } from "@/lib/product-package-measurements";
 import type { ProductBrand } from "@/lib/product-brands";
 import { defaultProductChapters, productChapters, type ProductChapter } from "@/lib/product-chapters";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_OPTIONS } from "@/lib/stripe/config";
@@ -39,6 +40,15 @@ export function ProductDetails({ product, brand, chapters, packages, related, me
   const title = product.catalogNameEdited ? product.name : metadata?.title || product.name;
   const image = product.images[0];
   const specifications = Object.entries(metadata?.specifications ?? {});
+  const { length, width, height, weight } = readProductPackageMeasurements(product);
+  const formatMeasurement = new Intl.NumberFormat(sv ? "sv-SE" : "en-GB", { maximumFractionDigits: 2 });
+  if (length !== null && width !== null && height !== null) {
+    const dimensions = [length, width, height].map((value) => formatMeasurement.format(value)).join(" × ");
+    specifications.push([sv ? "Förpackningsmått (L × B × H)" : "Pack dimensions (L × W × H)", `${dimensions} mm`]);
+  }
+  if (weight !== null) {
+    specifications.push([sv ? "Vikt inklusive förpackning" : "Weight including packaging", `${formatMeasurement.format(weight)} g`]);
+  }
   const amounts = (amount: number, currency = "sek") => new Intl.NumberFormat(sv ? "sv-SE" : "en-GB", {
     style: "currency",
     currency,

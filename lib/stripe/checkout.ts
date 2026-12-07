@@ -69,7 +69,7 @@ export async function createCheckoutSession({ items, successUrl, cancelUrl }: Cr
   const withdrawalLabel = lang === "en" ? "Withdraw from a purchase" : "Ångra köp";
 
   const session = await stripe.checkout.sessions.create({
-    payment_method_types: ["card"],
+    payment_method_types: ["card", "klarna"],
     custom_text: { submit: { message: `[${termsLabel}](${termsUrl}) · [${withdrawalLabel}](${withdrawalUrl})` } },
     billing_address_collection: "required",
     line_items: pricedItems.map((item) => item.line),
