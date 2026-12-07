@@ -188,16 +188,25 @@ export function ProductDetails({ product, brand, chapters, packages, related, me
                     </div>
                   </fieldset>
                 )}
-                {soldOut ? <p>{sv ? "Slut i lager" : "Out of stock"}</p> : <div className={styles.buyActions}>
-                  <div className={styles.quantity} role="group" aria-label={text.count}>
-                    <button type="button" aria-label={text.less} disabled={purchaseQuantity <= 1}
-                      onClick={() => setQuantity(Math.max(1, purchaseQuantity - 1))}>−</button>
-                    <output aria-live="polite">{purchaseQuantity}</output>
-                    <button type="button" aria-label={text.more} disabled={purchaseQuantity >= maxQuantity}
-                      onClick={() => setQuantity(purchaseQuantity + 1)}>+</button>
-                  </div>
-                  <button type="button" className={styles.buy} ref={buyButton} onClick={addToCart}>{text.add}</button>
-                </div>}
+                {soldOut ? <p>{sv ? "Slut i lager" : "Out of stock"}</p> : (
+                  <>
+                    <div className={styles.buyActions}>
+                      <div className={styles.quantity} role="group" aria-label={text.count}>
+                        <button type="button" aria-label={text.less} disabled={purchaseQuantity <= 1}
+                          onClick={() => setQuantity(Math.max(1, purchaseQuantity - 1))}>−</button>
+                        <output aria-live="polite">{purchaseQuantity}</output>
+                        <button type="button" aria-label={text.more} disabled={purchaseQuantity >= maxQuantity}
+                          onClick={() => setQuantity(purchaseQuantity + 1)}>+</button>
+                      </div>
+                      <button type="button" className={styles.buy} ref={buyButton} onClick={addToCart}>{text.add}</button>
+                    </div>
+                    <div className={styles.purchaseLogos} role="group" aria-label={sv ? "Betalning och leverans" : "Payment and delivery"}>
+                      <Image src="/footer/apple-pay.svg" alt="Apple Pay" width={39} height={25} />
+                      <Image src="/klarna.svg" alt="Klarna" width={36} height={36} />
+                      <Image src="/footer/postnord.jpg" alt="PostNord" width={67} height={13} />
+                    </div>
+                  </>
+                )}
               </>
             ) : <p>{text.soldOut}</p>}
             {metadata?.features && metadata.features.length > 0 && (
