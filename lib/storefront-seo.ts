@@ -5,24 +5,25 @@ import { defaultLocale, locales, type ValidLocale } from "@/i18n/config";
 import { DEFAULT_HERO_IMAGE, readPageSeo, readSiteSettings } from "@/lib/site-settings";
 
 export const canonicalOrigin = new URL("https://scraperite.se");
+export const storefrontSiteName = "Skraparätt";
 
 type SeoDefaults = { title: string; description: string; image?: string };
 
 export const staticSeoPages = {
   "/": {
-    sv: ["ScrapeRite Sverige | Plastskrapor och plastblad", "Handla ScrapeRites plastskrapor och dubbelsidiga plastblad för glas, lack och andra ytor hemma, i bilen, på båten och på jobbet."],
+    sv: ["Skrapa rätt med ScrapeRite | Plastskrapor och plastblad", "Hos Skraparätt hittar du plastskrapor och dubbelsidiga plastblad från ScrapeRite. Välj rätt blad för att skrapa på glas, billack och andra känsliga ytor."],
     en: ["ScrapeRite Sweden | Plastic scrapers and blades", "Shop ScrapeRite plastic scrapers and double-edged plastic blades for glass, paint and other surfaces at home, in your car, on your boat or at work."],
   },
   "/collections": {
-    sv: ["Plastskrapor och blad | ScrapeRite", "Jämför ScrapeRites skrapor och plastblad. Se priser, förpackningar och vilka blad som passar din yta."],
+    sv: ["Plastskrapor och plastblad | Skraparätt – ScrapeRite", "Jämför ScrapeRites plastskrapor och plastblad för glas, lack och andra ytor. Se priser och välj skrapa och blad för jobbet."],
     en: ["Plastic scraper and blade shop | ScrapeRite", "Compare ScrapeRite scrapers and plastic blades by price, pack size and the surfaces you work on."],
   },
   "/blade-guide": {
-    sv: ["Bladguide | ScrapeRite", "Jämför ScrapeRites bladfärger, hårdhet och egenskaper för att välja ett blad som passar din yta."],
+    sv: ["Bladguide för plastskrapor | Skraparätt – ScrapeRite", "Jämför färg, hårdhet och egenskaper hos ScrapeRites plastblad och välj rätt blad för ytan du ska skrapa."],
     en: ["Plastic blade guide | ScrapeRite", "Compare ScrapeRite blade colours, hardness and properties to choose a blade for your surface."],
   },
   "/use-cases": {
-    sv: ["Användningsområden för plastskrapor | ScrapeRite", "Hitta råd för att ta bort etiketter, kåda, färgstänk och andra rester i hemmet, på bilen, på båten och på jobbet."],
+    sv: ["Skrapa rätt på glas, lack och andra ytor | Skraparätt", "Lär dig hur du använder en plastskrapa för att ta bort klistermärken, kåda och färgstänk på olika ytor hemma, på bilen och på båten."],
     en: ["Uses for plastic scrapers | ScrapeRite", "Find tips for lifting labels, sap, paint splashes and other residue at home, in your car, on your boat and at work."],
   },
   "/demo": {
@@ -116,7 +117,7 @@ export async function storefrontMetadata(lang: ValidLocale, path: string, defaul
     },
     openGraph: {
       type: "website",
-      siteName: "ScrapeRite",
+      siteName: storefrontSiteName,
       title: ogTitle,
       description: ogDescription,
       url,

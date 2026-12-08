@@ -36,8 +36,8 @@ export default async function CollectionsPage({
           <span aria-hidden="true">/</span><span aria-current="page">{title}</span>
         </nav>
         <div className={styles.catalogHeading}>
-          <h1>{title}</h1>
-          <p>{sv ? "Hitta skrapor och plastblad för ytan du arbetar med." : "Find scrapers and plastic blades for the surface you’re working on."}</p>
+          <h1>{sv ? "Plastskrapor och plastblad" : title}</h1>
+          <p>{sv ? "Hitta en skrapa och plastblad från ScrapeRite för ytan du arbetar med." : "Find scrapers and plastic blades for the surface you’re working on."}</p>
         </div>
         <div className={styles.catalogToolbar}>
           <p>{productCount}</p>

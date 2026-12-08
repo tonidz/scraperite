@@ -37,8 +37,8 @@ export default async function UseCasesPage({
           <span aria-hidden="true">/</span><span aria-current="page">{sv ? "Användning" : "Uses"}</span>
         </nav>
         <div className={styles.intro}>
-          <h1>{sv ? <>Var skrapar <span>du?</span></> : <>Where do you <span>scrape?</span></>}</h1>
-          <p>{sv ? "Hitta tips för hemmet, bilen, båten och jobbet. Välj område för att se var plastbladet kan hjälpa." :
+          <h1>{sv ? <>Skrapa rätt på <span>olika ytor</span></> : <>Where do you <span>scrape?</span></>}</h1>
+          <p>{sv ? "Så kan du använda en plastskrapa för att ta bort klistermärken, färgstänk och kåda. Välj yta för att hitta rätt plastblad och teknik." :
             "Find tips for home, your car, your boat and work. Choose an area to see where a plastic blade can help."}</p>
         </div>
 

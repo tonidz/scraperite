@@ -11,7 +11,7 @@ import { bricolage } from "@/lib/fonts";
 import { SHIPPING_OPTIONS } from "@/lib/stripe/config";
 import { retailProducts } from "@/lib/catalog";
 import { DEFAULT_HERO_IMAGE, DEFAULT_LOGO, readHomeCopy, readSiteSettings, selectFeaturedProducts } from "@/lib/site-settings";
-import { canonicalOrigin, publicPageUrl, staticPageMetadata } from "@/lib/storefront-seo";
+import { canonicalOrigin, publicPageUrl, staticPageMetadata, storefrontSiteName } from "@/lib/storefront-seo";
 import { getProducts } from "@/lib/stripe/products";
 import { StructuredData } from "@/components/structured-data";
 
@@ -48,6 +48,12 @@ export default async function HomePage({ params: routeParams }: { params: Promis
 
   return (
     <div className={`${styles.home} ${bricolage.variable}`} data-storefront-home>
+      {sv && <StructuredData data={{
+        "@context": "https://schema.org", "@type": "WebSite", "@id": `${canonicalOrigin.origin}/#website`,
+        name: storefrontSiteName, alternateName: ["Skrapa rätt", "ScrapeRite Sverige", "ScrapeRite"],
+        url: publicPageUrl(lang, "/"),
+        publisher: { "@id": `${canonicalOrigin.origin}/#organization` },
+      }} />}
       <StructuredData data={{
         "@context": "https://schema.org", "@type": "Organization", "@id": `${canonicalOrigin.origin}/#organization`,
         name: "ScrapeRite", legalName: "Verras AB", url: publicPageUrl("sv", "/"),
@@ -112,8 +118,8 @@ export default async function HomePage({ params: routeParams }: { params: Promis
       <section id="anvandning" className={`${styles.content} ${styles.uses}`}>
         <div className={styles.sectionHeading}>
           <div>
-            <h2>{sv ? "Var skrapar du idag?" : "Where will you scrape today?"}</h2>
-            <p>{sv ? "Hitta rätt blad för ytan du arbetar med." : "Find the right blade for the surface you’re working on."}</p>
+            <h2>{sv ? "Skrapa rätt på olika ytor" : "Where will you scrape today?"}</h2>
+            <p>{sv ? "Välj rätt plastskrapa och blad för glas, billack eller andra känsliga ytor." : "Find the right blade for the surface you’re working on."}</p>
           </div>
           <Link className={styles.desktopOnly} href={localizedPath(lang, "/use-cases")}>{sv ? "Se alla användningsområden" : "See all uses"}</Link>
         </div>
