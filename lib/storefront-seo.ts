@@ -2,9 +2,12 @@ import { localizedPath } from "@/i18n/paths";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { defaultLocale, locales, type ValidLocale } from "@/i18n/config";
+import { siteOrigin } from "@/lib/site-url";
 import { DEFAULT_HERO_IMAGE, readPageSeo, readSiteSettings } from "@/lib/site-settings";
 
-export const canonicalOrigin = new URL("https://scraperite.se");
+export function canonicalOrigin() {
+  return siteOrigin();
+}
 export const storefrontSiteName = "Skraparätt";
 
 type SeoDefaults = { title: string; description: string; image?: string };
@@ -90,12 +93,15 @@ export function productSeoDefaults(lang: ValidLocale, product: { name: string; d
 }
 
 export function publicPageUrl(lang: ValidLocale, path: string) {
-  return new URL(localizedPath(lang, path), canonicalOrigin).href;
+  return new URL(localizedPath(lang, path), canonicalOrigin()).href;
 }
 
 export async function isIndexableHost() {
-  const host = (await headers()).get("host")?.toLowerCase();
-  return process.env.NODE_ENV === "production" && (host === canonicalOrigin.host || host === `www.${canonicalOrigin.host}`);
+  if (process.env.NODE_ENV !== "production") return false;
+  const headerStore = await headers();
+  const host = (headerStore.get("x-forwarded-host") ?? headerStore.get("host"))
+    ?.split(",")[0]?.trim().split(":")[0]?.toLowerCase();
+  return host === canonicalOrigin().host;
 }
 
 export async function storefrontMetadata(lang: ValidLocale, path: string, defaults: SeoDefaults): Promise<Metadata> {
@@ -104,7 +110,7 @@ export async function storefrontMetadata(lang: ValidLocale, path: string, defaul
   const description = custom?.description || defaults.description;
   const ogTitle = custom?.og_title || title;
   const ogDescription = custom?.og_description || description;
-  const image = new URL(custom?.og_image_url || defaults.image || settings.hero_image_url || DEFAULT_HERO_IMAGE, canonicalOrigin).href;
+  const image = new URL(custom?.og_image_url || defaults.image || settings.hero_image_url || DEFAULT_HERO_IMAGE, canonicalOrigin()).href;
   const url = publicPageUrl(lang, path);
   const index = await isIndexableHost();
 

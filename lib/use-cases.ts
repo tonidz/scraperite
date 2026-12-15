@@ -62,6 +62,12 @@ const cases: Array<[id: string, topic: UseCaseTopic, sv: CaseCopy, en: CaseCopy]
     ["Work with tool requirements", "Choose a blade based on the surface and the tools permitted on site.", "Check the site requirements before selecting a tool."]],
 ];
 
+const caseTopicById = new Map(cases.map(([id, topic]) => [id, topic]));
+
+export function topicForUseCaseId(id: string): UseCaseTopic | undefined {
+  return caseTopicById.get(id);
+}
+
 export function getUseCases(lang: ValidLocale, topic?: UseCaseTopic) {
   return cases.filter((entry) => !topic || entry[1] === topic).map(([id, category, sv, en]) => {
     const [title, description, tip] = lang === "en" ? en : sv;

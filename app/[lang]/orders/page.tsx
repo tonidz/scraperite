@@ -12,10 +12,14 @@ import { OrderBrand, orderPortalClassName } from "./order-brand";
 import { OrderLogin } from "./order-login";
 import styles from "./orders.module.css";
 
-export const metadata: Metadata = {
-  referrer: "no-referrer",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  return {
+    title: lang === "en" ? "My orders | ScrapeRite" : "Mina order | Skraparätt",
+    referrer: "no-referrer",
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function OrdersPage({ params: routeParams, searchParams: routeSearchParams }: {
   params: Promise<{ lang: string }>;

@@ -2,6 +2,7 @@
 
 import { localizedPath } from "@/i18n/paths";
 import { revalidatePath } from "next/cache";
+import { siteOrigin } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
 // Helper function to validate email
@@ -11,8 +12,7 @@ function isValidEmail(email: string) {
 
 // Helper function to get base URL
 function getURL(path: string) {
-  const baseURL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-  return `${baseURL}${path}`;
+  return new URL(path, siteOrigin()).href;
 }
 
 export async function signup(formData: FormData) {

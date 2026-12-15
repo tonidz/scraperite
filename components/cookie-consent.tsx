@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { splitLocalePath } from "@/i18n/paths";
 import { Button } from "@/components/ui/button";
+import { setStorefrontAnalyticsActive, storefrontAnalyticsPath } from "@/lib/analytics";
 import { cookiePreferenceSeconds, openCookieSettingsEvent, saveCookiePreferences, useCookiePreferences } from "@/lib/cookie-preferences";
 
 const cookieButtonClass = "bg-white text-black hover:text-black";
@@ -17,12 +17,11 @@ export function CookieConsent({ lang, analyticsId }: { lang: "sv" | "en"; analyt
   const preferences = useCookiePreferences();
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [ready, setReady] = useState(false);
   const [draft, setDraft] = useState({ statistics: false, video: false });
   const lastPage = useRef("");
   const id = analyticsId && /^G-[A-Z0-9]{5,20}$/.test(analyticsId) ? analyticsId : null;
   const statistics = Boolean(id && preferences?.statistics);
-  const publicPage = /^(?:\/|\/(?:collections|products\/prod_[a-zA-Z0-9_]+|use-cases|blade-guide|demo)\/?)$/.test(splitLocalePath(pathname).path);
+  const analyticsPage = storefrontAnalyticsPath(pathname);
 
   useEffect(() => setHydrated(true), []);
   useEffect(() => {
@@ -35,25 +34,29 @@ export function CookieConsent({ lang, analyticsId }: { lang: "sv" | "en"; analyt
   }, [preferences?.statistics, preferences?.video]);
   useEffect(() => {
     if (!id) return;
-    Reflect.set(window, `ga-disable-${id}`, !statistics || !publicPage);
-    if (!statistics || !publicPage) {
+    Reflect.set(window, `ga-disable-${id}`, !statistics || !analyticsPage);
+    if (!statistics || !analyticsPage) {
+      setStorefrontAnalyticsActive(false);
       lastPage.current = "";
       return;
     }
-    if (!ready || pathname === lastPage.current) return;
     const runtime = window as Window & { dataLayer?: IArguments[] };
     const layer = (runtime.dataLayer ??= []);
     if (!runtime.gtag) {
       runtime.gtag = function () { layer.push(arguments); };
       runtime.gtag("js", new Date());
     }
+    const pageLocation = new URL(pathname, location.origin).href;
     runtime.gtag("config", id, {
       send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
-      cookie_expires: cookiePreferenceSeconds, page_location: new URL(pathname, location.origin).href, page_referrer: "",
+      cookie_expires: cookiePreferenceSeconds, page_location: pageLocation, page_referrer: "",
     });
-    runtime.gtag("event", "page_view", { page_location: new URL(pathname, location.origin).href, page_referrer: "" });
-    lastPage.current = pathname;
-  }, [id, publicPage, pathname, ready, statistics]);
+    if (pathname !== lastPage.current) {
+      runtime.gtag("event", "page_view", { page_location: pageLocation, page_referrer: "" });
+      lastPage.current = pathname;
+    }
+    setStorefrontAnalyticsActive(true);
+  }, [analyticsPage, id, pathname, statistics]);
 
   function save(statisticsChoice: boolean, videoChoice: boolean) {
     if (id && !statisticsChoice) Reflect.set(window, `ga-disable-${id}`, true);
@@ -62,8 +65,8 @@ export function CookieConsent({ lang, analyticsId }: { lang: "sv" | "en"; analyt
   }
 
   return <>
-    {id && statistics && publicPage && <Script strategy="afterInteractive" key={id}
-      src={`https://www.googletagmanager.com/gtag/js?id=${id}`} onReady={() => setReady(true)} />}
+    {id && statistics && analyticsPage && <Script strategy="afterInteractive" key={id}
+      src={`https://www.googletagmanager.com/gtag/js?id=${id}`} />}
     {hydrated && (editing || !preferences) && (
       <aside className="fixed inset-x-0 bottom-0 z-[60] border-t border-[var(--button-orange-hover)] bg-[var(--button-orange)] p-4 text-white shadow-lg sm:p-6" aria-labelledby="cookie-title">
         <div className="mx-auto max-w-[1160px] space-y-3">

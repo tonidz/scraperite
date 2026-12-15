@@ -8,9 +8,9 @@ import { canonicalOrigin } from '@/lib/storefront-seo'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  metadataBase: canonicalOrigin,
-  title: 'ScrapeRite - Professional Plastic Scrapers',
-  description: 'Professional plastic scrapers for safe and efficient cleaning and scraping',
+  metadataBase: canonicalOrigin(),
+  title: 'Skraparätt | Plastskrapor från ScrapeRite',
+  description: 'Plastskrapor och plastblad från ScrapeRite för glas, lack och andra känsliga ytor.',
   robots: { index: false, follow: false },
 }
 

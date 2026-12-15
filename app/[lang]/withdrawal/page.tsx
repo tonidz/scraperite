@@ -1,4 +1,5 @@
 import { localizedPath } from "@/i18n/paths";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PolicyPage } from "@/components/policy-page";
 import { company } from "@/lib/company";
@@ -6,7 +7,13 @@ import { makeGuestToken } from "@/lib/guest-orders";
 import { readWithdrawalReceipt } from "@/lib/withdrawals";
 import type { ValidLocale } from "@/i18n/config";
 
-export const metadata = { robots: { index: false, follow: false } };
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  return {
+    title: lang === "en" ? "Withdraw from a purchase | ScrapeRite" : "Ångra köp | Skraparätt",
+    robots: { index: false, follow: false },
+  };
+}
 export const dynamic = "force-dynamic";
 
 export default async function WithdrawalPage({ params: routeParams, searchParams: routeSearchParams }: {

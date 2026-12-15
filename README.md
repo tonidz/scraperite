@@ -50,7 +50,7 @@ Personal loggar in med e-postlänk via `/staff-login`. Migration `0016_scraperit
 
 Efter migration `0014_scraperite_site_settings.sql` finns **Inställningar** på `/admin/settings`. Där kan en administratör ladda upp eller länka logotyper och hero-bilden. Hero-texten och sidornas SEO och Open Graph kan redigeras på svenska och engelska. Produktkortleken har upp till fyra platser och fyller tomma platser med produkter som kan säljas i webbshoppen.
 
-Svenska och engelska publika sidor och produkter har egna kanoniska adresser. `/robots.txt` publicerar länken till `/sitemap.xml` på `scraperite.se`. Produktsidorna publicerar strukturerade produktdata med aktuellt pris och lagertillgänglighet. Backoffice, order- och kassasidor och förhandsvisningar har `noindex`. Verifiera webbplatskartan och produktsidorna med Google Search Console efter publicering.
+Svenska och engelska publika sidor och produkter har egna kanoniska adresser på `https://skraparatt.se`. Sätt `NEXT_PUBLIC_SITE_URL=https://skraparatt.se` i produktion. `scraperite.se` och www-varianterna omdirigeras permanent dit. `/robots.txt` publicerar länken till `/sitemap.xml` på den kanoniska domänen. Produktsidorna publicerar strukturerade produktdata med aktuellt pris och lagertillgänglighet. Backoffice, order- och kassasidor och förhandsvisningar har `noindex`. Verifiera webbplatskartan och produktsidorna med Google Search Console efter publicering.
 
 Översikten på `/admin` visar de senaste 14 kalenderdagarnas ordervärde och uppgifter som väntar på handläggning. Betalda privatorder i SEK redovisas inklusive moms och frakt. Företagens ordervärde redovisas exklusive moms och frakt. På `/admin/customers` kan personal söka bland privatkunder från orderhistoriken och bland godkända återförsäljare.
 

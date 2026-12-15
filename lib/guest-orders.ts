@@ -1,14 +1,13 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import { siteOrigin } from "@/lib/site-url";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 export const guestSessionCookie = "scraperite_guest_orders";
 export const guestLinkCookie = "scraperite_order_link";
 
 export function guestOrderOrigin() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "https://scraperite.se");
-  const url = new URL(configured);
+  const url = siteOrigin();
   if (url.protocol !== "https:" && process.env.NODE_ENV === "production") {
     throw new Error("The order portal needs an HTTPS site URL");
   }
