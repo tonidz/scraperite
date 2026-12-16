@@ -1,6 +1,7 @@
 import type { EmailTemplate } from "@/types/email";
 import type { ValidLocale } from "@/i18n/config";
 import { company, companyAddress } from "@/lib/company";
+import { siteOrigin } from "@/lib/site-url";
 import { purchaseTerms, withdrawalFormText, type PolicySection } from "@/lib/store-terms";
 
 type Line = { name: string; quantity: number; total: number };
@@ -241,7 +242,7 @@ export function buildScraperiteEmail(mail: Mail): EmailTemplate {
       `<h3>${escape(heading)}</h3>${paragraphs.map((paragraph) => `<p>${escape(paragraph)}</p>`).join("")}`).join("")}
     <pre style="white-space:pre-wrap;font:inherit">${escape(body.terms.withdrawalForm)}</pre></div>` : "";
   const logo = new URL(body.admin ? "/scraperite-email-logo-dark.png" : "/scraperite-email-logo.png",
-    process.env.NEXT_PUBLIC_SITE_URL || "https://scraperite.se").href;
+    siteOrigin()).href;
   const headingColor = body.admin ? "#FFFFFF" : "#1F1B17";
   const html = `<!doctype html><html lang="${sv ? "sv" : "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(body.subject)}</title></head>
 <body style="margin:0;padding:24px 12px;background:#FBF8F4;color:#1F1B17;font-family:Inter,Arial,sans-serif">

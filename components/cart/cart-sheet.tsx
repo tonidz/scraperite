@@ -2,10 +2,11 @@
 
 import { Truck, X } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCart } from "@/components/cart/cart-provider";
+import { analyticsCurrency, analyticsReadyEvent, roundMoney, trackAnalyticsEvent } from "@/lib/analytics";
 import { FREE_SHIPPING_THRESHOLD, formatCurrency, SHIPPING_OPTIONS } from "@/lib/stripe/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { bricolage } from "@/lib/fonts";
@@ -19,6 +20,34 @@ export default function CartSheet() {
   const { lang } = useParams();
   const swedish = lang !== "en";
   const [dict, setDict] = useState<Dictionary | null>(null);
+  const viewedCart = useRef(false);
+
+  useEffect(() => {
+    if (!cart.isOpen) {
+      viewedCart.current = false;
+      return;
+    }
+    const send = () => {
+      if (viewedCart.current || !cart.items.length) return;
+      const sent = trackAnalyticsEvent("view_cart", {
+        currency: analyticsCurrency,
+        value: roundMoney(cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0)),
+        items: cart.items.map((item, index) => ({
+          item_id: item.id,
+          item_name: item.name,
+          item_brand: "ScrapeRite",
+          ...(item.packageLabel ? { item_variant: item.packageLabel } : {}),
+          price: roundMoney(item.price),
+          quantity: item.quantity,
+          index,
+        })),
+      });
+      if (sent) viewedCart.current = true;
+    };
+    send();
+    window.addEventListener(analyticsReadyEvent, send);
+    return () => window.removeEventListener(analyticsReadyEvent, send);
+  }, [cart.isOpen, cart.items]);
 
   useEffect(() => {
     let current = true;

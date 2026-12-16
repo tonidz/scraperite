@@ -49,15 +49,15 @@ export default async function HomePage({ params: routeParams }: { params: Promis
   return (
     <div className={`${styles.home} ${bricolage.variable}`} data-storefront-home>
       {sv && <StructuredData data={{
-        "@context": "https://schema.org", "@type": "WebSite", "@id": `${canonicalOrigin.origin}/#website`,
+        "@context": "https://schema.org", "@type": "WebSite", "@id": `${canonicalOrigin().origin}/#website`,
         name: storefrontSiteName, alternateName: ["Skrapa rätt", "ScrapeRite Sverige", "ScrapeRite"],
         url: publicPageUrl(lang, "/"),
-        publisher: { "@id": `${canonicalOrigin.origin}/#organization` },
+        publisher: { "@id": `${canonicalOrigin().origin}/#organization` },
       }} />}
       <StructuredData data={{
-        "@context": "https://schema.org", "@type": "Organization", "@id": `${canonicalOrigin.origin}/#organization`,
+        "@context": "https://schema.org", "@type": "Organization", "@id": `${canonicalOrigin().origin}/#organization`,
         name: "ScrapeRite", legalName: "Verras AB", url: publicPageUrl("sv", "/"),
-        logo: new URL(settings.logo_url ?? DEFAULT_LOGO, canonicalOrigin).href,
+        logo: new URL(settings.logo_url ?? DEFAULT_LOGO, canonicalOrigin()).href,
       }} />
       <HomeHero>
         <div className={styles.heroBackdrop}>

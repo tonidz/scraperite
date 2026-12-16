@@ -6,6 +6,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
 import { CreditCard, Store, Truck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { analyticsCurrency, analyticsReadyEvent, roundMoney, trackAnalyticsEvent } from "@/lib/analytics";
 import { useCart } from "@/components/cart/cart-provider";
 import type { ValidLocale } from "@/i18n/config";
 import { readProductPackageMeasurements } from "@/lib/product-package-measurements";
@@ -55,6 +56,34 @@ export function ProductDetails({ product, brand, chapters, packages, related, me
     maximumFractionDigits: 2,
     minimumFractionDigits: 0,
   }).format(amount / 100);
+
+  const viewedItem = useRef("");
+  useEffect(() => {
+    if (!currentPackage) return;
+    const key = `${product.id}:${currentPackage.id}`;
+    const send = () => {
+      if (viewedItem.current === key) return;
+      const price = roundMoney(currentPackage.amount / 100);
+      const sent = trackAnalyticsEvent("view_item", {
+        currency: analyticsCurrency,
+        value: price,
+        items: [{
+          item_id: product.id,
+          item_name: product.name,
+          item_brand: brand?.name || "ScrapeRite",
+          ...(product.metadata.series ? { item_category: product.metadata.series } : {}),
+          ...(currentPackage.label ? { item_variant: currentPackage.label } : {}),
+          price,
+          quantity: 1,
+          index: 0,
+        }],
+      });
+      if (sent) viewedItem.current = key;
+    };
+    send();
+    window.addEventListener(analyticsReadyEvent, send);
+    return () => window.removeEventListener(analyticsReadyEvent, send);
+  }, [brand?.name, currentPackage, product.id, product.metadata.series, product.name]);
 
   useEffect(() => {
     const button = buyButton.current;

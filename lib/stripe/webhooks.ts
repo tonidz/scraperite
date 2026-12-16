@@ -5,6 +5,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { buildScraperiteEmail } from "@/lib/scraperite-emails";
 import { sendCheckoutNotification } from "@/lib/order-mail";
 import { guestOrderOrigin } from "@/lib/guest-orders";
+import { isCheckoutSuccessPath, storefrontOrigins } from "@/lib/site-url";
 import { stripe } from "./server";
 
 export function verifyStripeWebhook(body: string, signature: string) {
@@ -48,13 +49,9 @@ function isScraperiteCheckout(session: Stripe.Checkout.Session) {
   if (storefront) return storefront === "scraperite";
   if (!session.success_url) return false;
 
-  // Allow sessions created by the previous checkout during a deployment.
-  const allowedOrigins = ["https://scraperite.se", "https://www.scraperite.se"];
-  if (process.env.NEXT_PUBLIC_SITE_URL) {
-    allowedOrigins.push(new URL(process.env.NEXT_PUBLIC_SITE_URL).origin);
-  }
+  // Sessions created before the domain move still return to scraperite.se.
   const url = new URL(session.success_url);
-  return allowedOrigins.includes(url.origin) && /^\/(?:sv\/|en\/)?checkout\/success\/?$/.test(url.pathname);
+  return storefrontOrigins().includes(url.origin) && isCheckoutSuccessPath(url.pathname);
 }
 
 async function fulfillCheckout(sessionId: string) {

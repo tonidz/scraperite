@@ -3,10 +3,12 @@
 import {
   createContext,
   useContext,
+  useEffect,
+  useRef,
   useState,
   ReactNode,
-  useEffect,
 } from "react";
+import { analyticsCurrency, roundMoney, trackAnalyticsEvent, type AnalyticsItem } from "@/lib/analytics";
 import type { CheckoutPrice } from "@/lib/stripe/checkout-cart";
 import { type CartItem } from "@/types/product";
 
@@ -24,6 +26,27 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+function analyticsItem(item: CartItem, quantity: number, index = 0): AnalyticsItem {
+  return {
+    item_id: item.id,
+    item_name: item.name,
+    item_brand: "ScrapeRite",
+    ...(item.packageLabel ? { item_variant: item.packageLabel } : {}),
+    price: roundMoney(item.price),
+    quantity,
+    index,
+  };
+}
+
+function trackCartChange(eventName: "add_to_cart" | "remove_from_cart", item: CartItem, quantity: number) {
+  const price = roundMoney(item.price);
+  trackAnalyticsEvent(eventName, {
+    currency: analyticsCurrency,
+    value: roundMoney(price * quantity),
+    items: [analyticsItem(item, quantity)],
+  });
+}
+
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<CartItem[]>(() => {
     if (typeof window !== "undefined") {
@@ -38,6 +61,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     return [];
   });
   const [isOpen, setIsOpen] = useState(false);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
 
   // Save cart items to localStorage whenever they change
   useEffect(() => {
@@ -49,6 +74,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const addItem = (item: CartItem) => {
     if (!Number.isSafeInteger(item.quantity) || item.quantity < 1) return;
+    trackCartChange("add_to_cart", item, item.quantity);
     setItems((previous) => {
       const match = (line: CartItem) => line.id === item.id && line.priceId === item.priceId;
       if (!previous.some(match)) return [...previous, item];
@@ -57,6 +83,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const removeItem = (id: string, priceId?: string) => {
+    const removed = itemsRef.current.filter((line) =>
+      line.id === id && (priceId === undefined || line.priceId === priceId));
+    removed.forEach((line) => trackCartChange("remove_from_cart", line, line.quantity));
     setItems((previous) => previous.filter((line) =>
       line.id !== id || (priceId !== undefined && line.priceId !== priceId)
     ));
@@ -64,6 +93,12 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const updateQuantity = (id: string, quantity: number, priceId?: string) => {
     if (!Number.isSafeInteger(quantity) || quantity < 1) return;
+    const current = itemsRef.current.find((line) =>
+      line.id === id && (priceId === undefined || line.priceId === priceId));
+    if (current && quantity !== current.quantity) {
+      const delta = quantity - current.quantity;
+      trackCartChange(delta > 0 ? "add_to_cart" : "remove_from_cart", current, Math.abs(delta));
+    }
     setItems((previous) => previous.map((line) =>
       line.id === id && (priceId === undefined || line.priceId === priceId)
         ? { ...line, quantity }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
+import { analyticsCurrency, roundMoney, trackAnalyticsEvent } from "@/lib/analytics";
 import { useToast } from "./use-toast";
 import { useParams } from "next/navigation";
 
@@ -51,7 +52,29 @@ export function useCheckout() {
       if (!response.ok || typeof url !== "string" || new URL(url).protocol !== "https:") {
         throw new Error(typeof error === "string" ? error : "Checkout could not start");
       }
-      window.location.assign(url);
+      let left = false;
+      const go = () => {
+        if (left) return;
+        left = true;
+        window.location.assign(url);
+      };
+      const tracked = trackAnalyticsEvent("begin_checkout", {
+        currency: analyticsCurrency,
+        value: roundMoney(cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0)),
+        items: cart.items.map((item, index) => ({
+          item_id: item.id,
+          item_name: item.name,
+          item_brand: "ScrapeRite",
+          ...(item.packageLabel ? { item_variant: item.packageLabel } : {}),
+          price: roundMoney(item.price),
+          quantity: item.quantity,
+          index,
+        })),
+        transport_type: "beacon",
+        event_callback: go,
+      });
+      if (!tracked) go();
+      else window.setTimeout(go, 500);
     } catch (error) {
       console.error("Checkout error:", error);
       toast({

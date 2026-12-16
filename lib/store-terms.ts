@@ -1,3 +1,4 @@
+import { siteOrigin } from "@/lib/site-url";
 import { company, companyAddress } from "./company";
 import { formatCurrency, FREE_SHIPPING_THRESHOLD, SHIPPING_OPTIONS } from "./stripe/config";
 import type { ValidLocale } from "@/i18n/config";
@@ -24,7 +25,7 @@ export function purchaseTerms(lang: ValidLocale): PurchaseSection[] {
     ] },
     { topic: "returns", heading: "Right to withdraw", paragraphs: [
       "As a consumer you can withdraw within 14 days. The period is counted from the day after you receive the goods. When a single order is delivered in several parts, the period is counted from the day after you receive the last part.",
-      `Use Withdraw from a purchase on scraperite.se, email ${company.email}, call us or send a clear notice to ${companyAddress}, Sweden. State which order or items you are withdrawing from. You can also use the model withdrawal form below.`,
+      `Use Withdraw from a purchase on ${siteOrigin().host}, email ${company.email}, call us or send a clear notice to ${companyAddress}, Sweden. State which order or items you are withdrawing from. You can also use the model withdrawal form below.`,
       "Send the goods back within 14 days of giving notice. Contact us for the return instructions. You pay the direct cost of returning the goods when you exercise the right to withdraw. We can make a deduction for loss in value caused by handling beyond what is necessary to examine the goods if the legal conditions are met.",
     ] },
     { topic: "returns", heading: "Refunds on withdrawal", paragraphs: [
@@ -51,7 +52,7 @@ export function purchaseTerms(lang: ValidLocale): PurchaseSection[] {
     ] },
     { topic: "returns", heading: "Ångerrätt och retur", paragraphs: [
       "Som privatkund har du 14 dagar på dig att ångra köpet. Fristen räknas från dagen efter att du tog emot varan. Om en beställning kommer i flera delar räknas fristen från dagen efter att du tog emot den sista delen.",
-      `Använd Ångra köp på scraperite.se, kontakta oss på ${company.email} eller ${company.phone}, eller skicka ett tydligt meddelande till ${companyAddress}. Ange vilken beställning eller vilka varor du ångrar. Du kan också använda ångerblanketten nedan.`,
+      `Använd Ångra köp på ${siteOrigin().host}, kontakta oss på ${company.email} eller ${company.phone}, eller skicka ett tydligt meddelande till ${companyAddress}. Ange vilken beställning eller vilka varor du ångrar. Du kan också använda ångerblanketten nedan.`,
       "Du ska skicka tillbaka varorna inom 14 dagar från att du meddelat oss. Kontakta oss för returinstruktioner. Du betalar den direkta kostnaden för att skicka tillbaka varorna när du använder ångerrätten. Vi får göra avdrag för värdeminskning om du hanterat varan mer än nödvändigt för att undersöka den och lagens övriga förutsättningar är uppfyllda.",
     ] },
     { topic: "returns", heading: "Återbetalning vid ånger", paragraphs: [

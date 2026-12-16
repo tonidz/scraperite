@@ -50,7 +50,7 @@ export default async function ProductPage({
       {product.defaultPrice && product.images.length > 0 && <StructuredData data={{
         "@context": "https://schema.org", "@type": "Product", name: product.name,
         description: productSeoDefaults(lang, product).description,
-        image: product.images.map((image) => new URL(image, canonicalOrigin).href),
+        image: product.images.map((image) => new URL(image, canonicalOrigin()).href),
         sku,
         brand: { "@type": "Brand", name: brand?.name ?? "ScrapeRite" },
         offers: {

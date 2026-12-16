@@ -13,7 +13,7 @@ function xmlText(value: string) {
 
 function publicImage(value: string) {
   try {
-    const url = new URL(value, canonicalOrigin);
+    const url = new URL(value, canonicalOrigin());
     return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
   } catch {
     return null;
@@ -54,7 +54,7 @@ export async function GET() {
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>
     <title>ScrapeRite Sverige</title>
-    <link>${canonicalOrigin.href}</link>
+    <link>${canonicalOrigin().href}</link>
     <description>ScrapeRites svenska butikskatalog</description>
 ${items.join("\n")}
   </channel>

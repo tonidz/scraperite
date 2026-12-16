@@ -1,19 +1,31 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { updateSession } from '@/lib/supabase/middleware'
-import { internalStorefrontPath, localizedPath, splitLocalePath } from '@/i18n/paths'
+import { internalStorefrontPath, splitLocalePath } from '@/i18n/paths'
+import { storefrontRedirect } from '@/lib/storefront-redirects'
+
+function requestTarget(request: NextRequest) {
+  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim()
+  const forwardedProtocol = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim()
+  return {
+    host: forwardedHost || request.headers.get('host') || request.nextUrl.host,
+    protocol: forwardedProtocol ? `${forwardedProtocol.replace(/:$/, '')}:` : request.nextUrl.protocol,
+    pathname: request.nextUrl.pathname,
+    search: request.nextUrl.search,
+  }
+}
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   if (/^\/(?:api|auth|_next|\.well-known)(?:\/|$)/.test(pathname)) return updateSession(request)
 
+  const redirect = storefrontRedirect(requestTarget(request))
+  if (redirect && (request.method === 'GET' || request.method === 'HEAD')) {
+    return NextResponse.redirect(redirect.href, redirect.status)
+  }
+  if (/\.(?:xml|txt)$/i.test(pathname)) return NextResponse.next()
+
   const { lang, path } = splitLocalePath(pathname)
   const destination = request.nextUrl.clone()
-  const canonicalPath = localizedPath(lang, path)
-  if (pathname !== canonicalPath && (request.method === 'GET' || request.method === 'HEAD')) {
-    destination.pathname = canonicalPath
-    return NextResponse.redirect(destination, 308)
-  }
-
   const internalPath = internalStorefrontPath(path)
   destination.pathname = internalPath === '/' ? `/${lang}` : `/${lang}${internalPath}`
   return updateSession(request, lang, destination.pathname === pathname ? undefined : destination.href)
@@ -21,13 +33,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * Feel free to modify this pattern to include more paths.
-     */
-    '/((?!_next/static|_next/image|.*\\.(?:ico|svg|png|jpg|jpeg|gif|webp|avif|css|js|map|woff2?|xml|txt|pdf|json)$).*)',
+    '/((?!_next/static|_next/image|.*\\.(?:ico|svg|png|jpg|jpeg|gif|webp|avif|css|js|map|woff2?|pdf|json)$).*)',
   ],
 }

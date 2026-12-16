@@ -1,4 +1,5 @@
 import { localizedPath } from "@/i18n/paths";
+import { siteOrigin } from "@/lib/site-url";
 import { NextResponse } from 'next/server'
 import { createCheckoutSession } from '@/lib/stripe/checkout'
 import { CheckoutCartError, CheckoutPricesChanged, CheckoutStockChanged, parseCheckoutItems } from '@/lib/stripe/checkout-cart'
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
       ? previousSuccessUrl.match(/\/(en|sv)\/checkout\/success\/?$/)?.[1]
       : undefined
     const locale = lang === 'en' || (lang === undefined && previousLocale === 'en') ? 'en' : 'sv'
-    const { origin } = new URL(process.env.NEXT_PUBLIC_SITE_URL || req.url)
+    const { origin } = siteOrigin()
     const session = await createCheckoutSession({
       items: parseCheckoutItems(items),
       successUrl: `${origin}${localizedPath(locale, "/checkout/success")}`,
