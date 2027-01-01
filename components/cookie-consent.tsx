@@ -7,9 +7,17 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { setStorefrontAnalyticsActive, storefrontAnalyticsPath } from "@/lib/analytics";
+import {
+  captureLandingAttribution,
+  pageLocationForAnalytics,
+  pageReferrerForAnalytics,
+  sanitizePageReferrer,
+} from "@/lib/analytics-url";
 import { cookiePreferenceSeconds, openCookieSettingsEvent, saveCookiePreferences, useCookiePreferences } from "@/lib/cookie-preferences";
 
 const cookieButtonClass = "bg-white text-black hover:text-black";
+
+if (typeof window !== "undefined") captureLandingAttribution();
 
 export function CookieConsent({ lang, analyticsId }: { lang: "sv" | "en"; analyticsId?: string }) {
   const sv = lang === "sv";
@@ -19,11 +27,15 @@ export function CookieConsent({ lang, analyticsId }: { lang: "sv" | "en"; analyt
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({ statistics: false, video: false });
   const lastPage = useRef("");
+  const lastPageLocation = useRef("");
   const id = analyticsId && /^G-[A-Z0-9]{5,20}$/.test(analyticsId) ? analyticsId : null;
   const statistics = Boolean(id && preferences?.statistics);
   const analyticsPage = storefrontAnalyticsPath(pathname);
 
-  useEffect(() => setHydrated(true), []);
+  useEffect(() => {
+    captureLandingAttribution();
+    setHydrated(true);
+  }, []);
   useEffect(() => {
     const open = () => {
       setDraft({ statistics: preferences?.statistics ?? false, video: preferences?.video ?? false });
@@ -38,6 +50,7 @@ export function CookieConsent({ lang, analyticsId }: { lang: "sv" | "en"; analyt
     if (!statistics || !analyticsPage) {
       setStorefrontAnalyticsActive(false);
       lastPage.current = "";
+      lastPageLocation.current = "";
       return;
     }
     const runtime = window as Window & { dataLayer?: IArguments[] };
@@ -46,14 +59,17 @@ export function CookieConsent({ lang, analyticsId }: { lang: "sv" | "en"; analyt
       runtime.gtag = function () { layer.push(arguments); };
       runtime.gtag("js", new Date());
     }
-    const pageLocation = new URL(pathname, location.origin).href;
+    const firstAnalyticsHit = lastPage.current === "";
+    const pageLocation = pageLocationForAnalytics(location.href, firstAnalyticsHit);
+    const pageReferrer = pageReferrerForAnalytics(lastPageLocation.current, document.referrer);
     runtime.gtag("config", id, {
       send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
-      cookie_expires: cookiePreferenceSeconds, page_location: pageLocation, page_referrer: "",
+      cookie_expires: cookiePreferenceSeconds, page_location: pageLocation, page_referrer: pageReferrer,
     });
     if (pathname !== lastPage.current) {
-      runtime.gtag("event", "page_view", { page_location: pageLocation, page_referrer: "" });
+      runtime.gtag("event", "page_view", { page_location: pageLocation, page_referrer: pageReferrer });
       lastPage.current = pathname;
+      lastPageLocation.current = sanitizePageReferrer(pageLocation);
     }
     setStorefrontAnalyticsActive(true);
   }, [analyticsPage, id, pathname, statistics]);
